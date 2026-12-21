@@ -94,11 +94,11 @@
       else if(keys.crouch){action='crouch';frame=Math.floor(elapsed*3)%4}
       else if(Math.abs(p.vx)>1){action='run';frame=Math.floor(p.walk)%6}
       else {action='idle';frame=Math.floor(elapsed*1.6)%4}
-      const sx=(frame%4)*120, sy=Math.floor(frame/4)*166;
+      const sx=(frame%4)*60, sy=Math.floor(frame/4)*83;
       const dw=action==='crouch'?78:82, dh=action==='crouch'?108:114;
       ctx.save();ctx.translate(p.x+p.w/2,p.y+p.h);
       if(p.face<0)ctx.scale(-1,1);
-      ctx.drawImage(heroSprite,sx,sy,120,166,-dw/2,-dh,dw,dh);
+      ctx.drawImage(heroSprite,sx,sy,60,83,-dw/2,-dh,dw,dh);
       ctx.restore();
     } else {
       roundedRect(player.x,player.y,player.w,player.h,12,'#e9a15f');
