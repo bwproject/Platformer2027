@@ -9,6 +9,9 @@
   const bestCount = document.querySelector('#bestCount');
   const progressFill = document.querySelector('#progressFill');
   const W = 960, H = 540;
+  const heroSprite = new Image();
+  heroSprite.src = 'assets/character-sprites.png';
+  const spriteFrames = { idle:[0,1,2,3], run:[4,5,6,7,8,9], jump:[10,11], crouch:[12,13,14,15] };
   const keys = {left:false,right:false,crouch:false,jump:false};
   const world = {width:2600, camera:0};
   const platforms = [
@@ -21,7 +24,7 @@
   bestCount.textContent=best;
   const rand = (a,b)=>a+Math.random()*(b-a);
   function reset(){
-    player={x:spawn.x,y:spawn.y,w:30,h:52,vx:0,vy:0,onGround:false,face:1,walk:0};
+    player={x:spawn.x,y:spawn.y,w:40,h:62,vx:0,vy:0,onGround:false,face:1,walk:0};
     const positions=[[175,410],[310,320],[555,265],[765,410],[860,325],[1090,270],[1280,410],[1390,320],[1610,255],[1840,410],[1930,320],[2165,260],[2425,320]];
     gems=positions.map(([x,y],i)=>({x,y,r:10,phase:i*.7,taken:false}));
     collected=0;world.camera=0;elapsed=0;updateHud();
@@ -53,9 +56,9 @@
   function update(dt){
     if(gameState!=='playing')return;elapsed+=dt;
     const crouch=keys.crouch&&player.onGround;
-    const targetW= crouch?30:30,targetH=crouch?30:52;
+    const targetH=crouch?36:62;
     if(player.h!==targetH){player.y+=player.h-targetH;player.h=targetH}
-    const speed=crouch?150:260;
+    const speed=crouch?145:255;
     const direction=(keys.right?1:0)-(keys.left?1:0);
     player.vx=direction*speed;if(direction)player.face=direction;player.walk+=Math.abs(player.vx)*dt*.035;
     if(keys.jump&&player.onGround&&!crouch){player.vy=-570;player.onGround=false;keys.jump=false}
@@ -83,14 +86,23 @@
     ctx.clearRect(0,0,W,H);drawBackground();ctx.save();ctx.translate(-world.camera,0);
     platforms.forEach((p,i)=>{roundedRect(p.x,p.y,p.w,p.h,7,'#243b43');roundedRect(p.x,p.y,p.w,8,4,'#a5cf83');ctx.fillStyle='#52775b';for(let x=p.x+12;x<p.x+p.w-5;x+=25)ctx.fillRect(x,p.y+15,3,5)});
     gems.forEach(g=>{if(g.taken)return;const bob=Math.sin(elapsed*3+g.phase)*5;ctx.save();ctx.translate(g.x,g.y+bob);ctx.rotate(elapsed*.8+g.phase);ctx.shadowColor='#b9f36b';ctx.shadowBlur=22;ctx.fillStyle='#c9ff82';ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(9,0);ctx.lineTo(0,12);ctx.lineTo(-9,0);ctx.closePath();ctx.fill();ctx.restore()});
-    // Character: a compact, friendly adventurer with a little backpack.
-    const p=player;ctx.save();ctx.translate(p.x+p.w/2,p.y);if(p.face<0)ctx.scale(-1,1);
-    ctx.fillStyle='#182a37';ctx.beginPath();ctx.ellipse(15,p.h-2,16,5,0,0,Math.PI*2);ctx.fill();
-    roundedRect(3,p.h-24,25,19,7,'#e28b54');roundedRect(0,p.h-23,9,15,4,'#f1bd76');
-    roundedRect(4,5,23,Math.max(14,p.h-24),9,'#e9a15f');roundedRect(19,13,13,20,5,'#527c8b');
-    ctx.fillStyle='#f2c38b';ctx.beginPath();ctx.arc(15,13,13,0,Math.PI*2);ctx.fill();
-    roundedRect(3,1,25,9,5,'#314b5d');ctx.fillStyle='#263743';ctx.fillRect(22,12,3,3);ctx.fillStyle='#fff';ctx.fillRect(23,12,1,1);
-    ctx.restore();
+    // Hero sprite: hand-painted character frames from the supplied character sheet.
+    const p=player;
+    if(heroSprite.complete && heroSprite.naturalWidth){
+      let action='idle', frame=0;
+      if(!p.onGround){action='jump';frame=p.vy<0?0:1}
+      else if(keys.crouch){action='crouch';frame=Math.floor(elapsed*3)%4}
+      else if(Math.abs(p.vx)>1){action='run';frame=Math.floor(p.walk)%6}
+      else {action='idle';frame=Math.floor(elapsed*1.6)%4}
+      const sx=(frame%4)*120, sy=Math.floor(frame/4)*166;
+      const dw=action==='crouch'?78:82, dh=action==='crouch'?108:114;
+      ctx.save();ctx.translate(p.x+p.w/2,p.y+p.h);
+      if(p.face<0)ctx.scale(-1,1);
+      ctx.drawImage(heroSprite,sx,sy,120,166,-dw/2,-dh,dw,dh);
+      ctx.restore();
+    } else {
+      roundedRect(player.x,player.y,player.w,player.h,12,'#e9a15f');
+    }
     // Finish flag
     ctx.fillStyle='#e7f2e9';ctx.fillRect(world.width-75,310,5,145);ctx.fillStyle='#b9f36b';ctx.beginPath();ctx.moveTo(world.width-70,312);ctx.lineTo(world.width-20,326);ctx.lineTo(world.width-70,345);ctx.closePath();ctx.fill();
     ctx.restore();
