@@ -70,9 +70,10 @@ public sealed class PlayerController : MonoBehaviour
     private bool IsGrounded()
     {
         Bounds bounds = box.bounds;
-        Vector2 origin = new Vector2(bounds.center.x, bounds.min.y + 0.04f);
-        return Physics2D.BoxCast(origin, new Vector2(bounds.size.x * 0.85f, 0.08f),
-            0f, Vector2.down, 0.08f, groundMask).collider != null;
+        // Keep the probe fully below the player's collider so it cannot detect itself.
+        Vector2 origin = new Vector2(bounds.center.x, bounds.min.y - 0.06f);
+        return Physics2D.OverlapBox(origin, new Vector2(bounds.size.x * 0.85f, 0.08f),
+            0f, groundMask) != null;
     }
 
     private void UpdateCrouch()
