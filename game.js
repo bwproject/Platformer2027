@@ -238,6 +238,31 @@
     drawCharacter();
     ctx.fillStyle='#e7f2e9';ctx.fillRect(world.width-75,310,5,145);ctx.fillStyle='#b9f36b';ctx.beginPath();ctx.moveTo(world.width-70,312);ctx.lineTo(world.width-20,326);ctx.lineTo(world.width-70,345);ctx.closePath();ctx.fill();
     ctx.restore();
+    drawHudOverlay();
+  }
+  // Draw the supplied pixel-art HUD atlas over the game world.
+  function drawHudOverlay(){
+    if(!hudSheet.complete||!hudSheet.naturalWidth)return;
+    const sx=hudSheet.naturalWidth/1648,sy=hudSheet.naturalHeight/944;
+    const scale=Math.min(.36,(W-24)/1515),dx=12,dy=12;
+    ctx.save();ctx.imageSmoothingEnabled=false;
+    // Main frame: portrait, heart outlines, meters and collectible panels.
+    ctx.drawImage(hudSheet,65*sx,10*sy,1515*sx,700*sy,dx,dy,1515*scale,700*scale);
+    // Filled hearts from the lower sample row, aligned over the five heart slots.
+    ctx.drawImage(hudSheet,560*sx,728*sy,510*sx,82*sy,
+      dx+(550-65)*scale,dy+(42-10)*scale,510*scale,82*scale);
+    // Pixel-art fills for the two status meters.
+    const meterX=dx+(660-65)*scale,meterW=805*scale,meterH=24*scale;
+    ctx.drawImage(hudSheet,520*sx,810*sy,600*sx,55*sy,meterX,dy+(224-10)*scale,meterW,meterH);
+    ctx.drawImage(hudSheet,520*sx,875*sy,600*sx,48*sy,meterX,dy+(329-10)*scale,meterW,meterH);
+    // Values in the number windows beside the can and diamond.
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font='bold '+Math.max(13,17*scale/.36)+'px Manrope, sans-serif';
+    ctx.fillStyle='#fff0fb';ctx.shadowColor='#ff3b9d';ctx.shadowBlur=7;
+    const countY=dy+(565-10)*scale;
+    ctx.fillText(String(energyDrinks),dx+(555-65)*scale,countY);
+    ctx.fillText(String(collected),dx+(1290-65)*scale,countY);
+    ctx.restore();
   }
   function frame(t){const dt=Math.min((t-lastTime)/1000||0,.033);lastTime=t;update(dt);draw();requestAnimationFrame(frame)}
   reset();gameState='playing';screen.classList.add('hidden');requestAnimationFrame(frame);
