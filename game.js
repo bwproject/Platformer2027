@@ -203,6 +203,7 @@
         if(collected>best){best=collected;localStorage.setItem('platformer-best',String(best))}
         localStorage.setItem('platformer-final-gems',String(collected));
         localStorage.setItem('platformer-final-cans',String(energyDrinks));
+        localStorage.setItem('platformer-final-kinder',String(kinderCollected));
       }catch(storageError){console.warn('Не удалось сохранить статистику прохождения:',storageError)}
       const finishUrl=new URL('./finish.html',window.location.href);
       if(launchTest)finishUrl.searchParams.set('test','');
