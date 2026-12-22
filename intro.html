@@ -93,6 +93,43 @@
       white-space: pre-line;
       text-shadow: 0 2px 12px rgba(0,0,0,.45);
     }
+    .collectibles-message {
+      max-width: 900px;
+      margin: 0 auto 22px;
+      color: #e7f5ff;
+      font-size: clamp(17px, 1.8vw, 22px);
+      line-height: 1.65;
+      white-space: pre-line;
+      text-shadow: 0 2px 12px rgba(0,0,0,.45);
+    }
+    .collectibles-showcase {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: clamp(18px, 5vw, 58px);
+      margin: 8px auto 30px;
+    }
+    .collectible-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      color: #d8ecfb;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 8px rgba(0,0,0,.65);
+    }
+    .collectible-item canvas {
+      display: block;
+      width: auto;
+      height: 112px;
+      max-width: 25vw;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 14px rgba(0,0,0,.35));
+    }
+    .collectible-item.gem canvas { height: 94px; }
     .story-card .primary-button {
       min-height: 62px;
       padding: 17px 30px;
@@ -104,6 +141,11 @@
       .story-card .eyebrow { font-size: 10px; letter-spacing: 2px; }
       .story-card h1 { margin-bottom: 22px; }
       .story-card .story-text { font-size: clamp(17px, 4.5vw, 21px); line-height: 1.65; margin-bottom: 28px; }
+      .collectibles-message { font-size: 16px; line-height: 1.55; }
+      .collectibles-showcase { gap: 12px; margin: 6px auto 24px; }
+      .collectible-item { font-size: 10px; letter-spacing: .5px; }
+      .collectible-item canvas { height: 82px; max-width: 28vw; }
+      .collectible-item.gem canvas { height: 70px; }
       .story-card .primary-button { width: 100%; }
     }
   </style>
@@ -115,12 +157,65 @@
       <div class="eyebrow">ПЕРЕД НАЧАЛОМ ПРИКЛЮЧЕНИЯ</div>
       <h1>ДЛЯ ТЕБЯ,<br><em>ЛИЗА ❤️</em></h1>
       <p id="openingMessage" class="story-text"></p>
+      <p id="collectiblesMessage" class="collectibles-message"></p>
+      <div class="collectibles-showcase" aria-label="Предметы, спрятанные в игре">
+        <div class="collectible-item">
+          <canvas id="energyCanArt" width="405" height="770" role="img" aria-label="Банка адреналина"></canvas>
+          <span>АДРЕНАЛИН</span>
+        </div>
+        <div class="collectible-item">
+          <canvas id="kinderArt" width="560" height="760" role="img" aria-label="Киндер-сюрприз"></canvas>
+          <span>KINDER</span>
+        </div>
+        <div class="collectible-item gem">
+          <canvas id="gemArt" width="650" height="650" role="img" aria-label="Алмаз"></canvas>
+          <span>АЛМАЗИКИ</span>
+        </div>
+      </div>
       <button id="confirmButton" class="primary-button">Я ГОТОВА, НАЧИНАЕМ <span>→</span></button>
     </section>
   </main>
-  <script src="texts.js?v=20261222-3"></script>
+  <script src="texts.js?v=20261222-4"></script>
   <script>
     document.querySelector("#openingMessage").textContent = window.GAME_TEXTS.intro;
+    document.querySelector("#collectiblesMessage").textContent = window.GAME_TEXTS.intro2;
+
+    // Показываем те же предметы, что и в игре, вырезая их из общего спрайт-листа.
+    const itemSheet = new Image();
+    itemSheet.onload = () => {
+      const offscreen = document.createElement("canvas");
+      offscreen.width = itemSheet.naturalWidth;
+      offscreen.height = itemSheet.naturalHeight;
+      const ctx = offscreen.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(itemSheet, 0, 0);
+      const pixels = ctx.getImageData(0, 0, offscreen.width, offscreen.height);
+      const data = pixels.data, width = offscreen.width, height = offscreen.height;
+      const seen = new Uint8Array(width * height), stack = [];
+      const isBackground = p => data[p * 4] > 238 && data[p * 4 + 1] > 238 && data[p * 4 + 2] > 238;
+      for (let x = 0; x < width; x++) { stack.push(x, (height - 1) * width + x); }
+      for (let y = 0; y < height; y++) { stack.push(y * width, y * width + width - 1); }
+      while (stack.length) {
+        const p = stack.pop();
+        if (p < 0 || p >= width * height || seen[p] || !isBackground(p)) continue;
+        seen[p] = 1;
+        if (p % width) stack.push(p - 1);
+        if (p % width < width - 1) stack.push(p + 1);
+        if (p >= width) stack.push(p - width);
+        if (p < width * (height - 1)) stack.push(p + width);
+      }
+      for (let p = 0; p < seen.length; p++) if (seen[p]) data[p * 4 + 3] = 0;
+      ctx.putImageData(pixels, 0, 0);
+
+      const drawItem = (id, sx, sy, sw, sh) => {
+        const canvas = document.getElementById(id);
+        canvas.getContext("2d").drawImage(offscreen, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+      };
+      drawItem("energyCanArt", 65, 55, 405, 770);
+      drawItem("kinderArt", 1170, 55, 560, 760);
+      drawItem("gemArt", 500, 130, 650, 650);
+    };
+    itemSheet.src = "assets/items/7B8BF6E9-94E4-47AA-B3D0-D08543F36B0C.png?v=20261222-1";
+
     document.querySelector("#confirmButton").addEventListener("click", () => {
       const test = new URLSearchParams(location.search).has("test");
       location.href = "game.html" + (test ? "?test" : "");
