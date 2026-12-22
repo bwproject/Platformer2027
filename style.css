@@ -21,3 +21,9 @@
 @keyframes snow-drift{0%,100%{transform:translateY(-5px) rotate(0)}50%{transform:translateY(12px) rotate(35deg)}}
 .screen:not(.menu-screen) .screen-card{padding:20px}
 @media(max-width:650px){.menu-screen .screen-card{padding:18px 13px}.menu-mark{font-size:8px;letter-spacing:2px;margin-bottom:15px}.menu-screen .screen-card p{font-size:11px;margin:12px auto 16px}.menu-screen .primary-button{padding:13px 15px;font-size:9px}.menu-features{gap:9px;font-size:7px;margin-top:15px}.menu-screen .controls-hint{display:none}.snow-one{left:5%;top:8%}.snow-two{right:6%;top:12%}.snow-three{right:5%;bottom:8%}}
+
+/* Personal New Year message */
+.love-letter{max-width:510px;margin:0 auto 22px;padding:13px 18px;border:1px solid rgba(255,210,225,.22);border-radius:12px;background:linear-gradient(135deg,rgba(113,43,76,.22),rgba(40,39,75,.22));color:#f3dfe9;font-size:12px;line-height:1.65;text-shadow:0 1px 8px #0005}
+.love-letter strong{display:block;color:#ffe5ef;font-size:14px;margin-bottom:5px}
+.love-letter span{display:inline-block;margin-top:7px;color:#ffb8d0;font-weight:800;font-size:14px}
+@media(max-width:650px){.love-letter{font-size:10px;line-height:1.5;margin-bottom:12px;padding:9px 11px}.love-letter strong,.love-letter span{font-size:11px}}
