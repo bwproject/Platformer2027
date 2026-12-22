@@ -309,11 +309,11 @@
     }
     platforms.forEach(p=>{
       if(p.ground){
-        // Solid snowy ground platforms with a bright edge and a visible side face.
-        ctx.fillStyle='#172d3a';ctx.fillRect(p.x,p.y,p.w,p.h);
-        ctx.fillStyle='#45616a';ctx.fillRect(p.x,p.y+9,p.w,p.h-9);
-        ctx.fillStyle='#d9f0e7';ctx.fillRect(p.x,p.y,p.w,7);
-        ctx.fillStyle='#a5cf83';ctx.fillRect(p.x,p.y+7,p.w,4);
+        // Keep the snowy floor readable while allowing the district artwork to remain visible through it.
+        ctx.fillStyle='rgba(23,45,58,.68)';ctx.fillRect(p.x,p.y,p.w,p.h);
+        ctx.fillStyle='rgba(69,97,106,.58)';ctx.fillRect(p.x,p.y+9,p.w,p.h-9);
+        ctx.fillStyle='rgba(217,240,231,.88)';ctx.fillRect(p.x,p.y,p.w,7);
+        ctx.fillStyle='rgba(165,207,131,.82)';ctx.fillRect(p.x,p.y+7,p.w,4);
         ctx.fillStyle='rgba(255,255,255,.55)';
         ctx.fillRect(p.x+8,p.y+1,Math.max(0,p.w-16),1);
       }else{
