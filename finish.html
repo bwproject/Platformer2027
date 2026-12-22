@@ -29,7 +29,7 @@
   <meta name="theme-color" content="#101827">
   <meta name="description" content="Финал новогоднего приключения и подсказка о подарке.">
   <title>Ты справилась! ❤️</title>
-  <link rel="stylesheet" href="style.css?v=20261222-5">
+  <link rel="stylesheet" href="style.css?v=20261222-6">
   <style>
     html { min-height: 100%; }
     body.page-body {
@@ -77,7 +77,35 @@
       white-space: pre-line;
       text-shadow: 0 2px 12px rgba(0,0,0,.45);
     }
-    .finish-stats { margin: 0 auto 26px; color: #d5f6a8; font-size: 15px; }
+    .finish-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      justify-content: center;
+      gap: 14px;
+      margin: 0 auto 30px;
+    }
+    .finish-stat {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 190px;
+      padding: 13px 18px;
+      border: 1px solid rgba(211,235,248,.22);
+      border-radius: 16px;
+      background: rgba(8,24,42,.42);
+      color: #eaf6ff;
+      text-align: left;
+    }
+    .finish-stat canvas { width: 42px; height: 48px; object-fit: contain; filter: drop-shadow(0 3px 7px rgba(0,0,0,.35)); }
+    .finish-stat.gem canvas { width: 46px; height: 46px; }
+    .finish-stat strong { display: block; color: #d5f6a8; font-size: 22px; line-height: 1.2; }
+    .finish-stat span { display: block; margin-top: 3px; font-size: 11px; font-weight: 800; letter-spacing: 1px; }
+    .finish-total { width: 100%; color: #c9dce9; font-size: 13px; text-align: center; }
+    @media (max-width: 520px) {
+      .finish-stats { gap: 9px; }
+      .finish-stat { flex: 1 1 100%; min-width: 0; justify-content: center; }
+    }
     .finish-card .primary-button { min-height: 62px; padding: 17px 30px; }
     @media (max-width: 767.98px) {
       body.page-body { padding: 14px; background-attachment: scroll; }
@@ -95,25 +123,71 @@
       <div class="eyebrow">МОЯ ГЕРОИНЯ</div>
       <h1>ТЫ<br><em>СПРАВИЛАСЬ! ❤️</em></h1>
       <p id="finishMessage" class="story-text"></p>
-      <div class="finish-stats" id="finishStats" aria-live="polite"></div>
+      <div class="finish-stats" id="finishStats" aria-live="polite">
+        <div class="finish-stat"><canvas id="finishCan" width="405" height="770" aria-hidden="true"></canvas><div><strong id="finishCansCount">0 / 3</strong><span>АДРЕНАЛИН</span></div></div>
+        <div class="finish-stat"><canvas id="finishKinder" width="560" height="760" aria-hidden="true"></canvas><div><strong id="finishKinderCount">0 / 8</strong><span>KINDER</span></div></div>
+        <div class="finish-stat gem"><canvas id="finishGem" width="650" height="650" aria-hidden="true"></canvas><div><strong id="finishGemsCount">0 / 64</strong><span>АЛМАЗЫ</span></div></div>
+        <div class="finish-total" id="finishTotal"></div>
+      </div>
       <button id="againButton" class="primary-button">ПРОЙТИ ЕЩЁ РАЗ <span>↻</span></button>
     </section>
   </main>
-  <script src="texts.js?v=20261222-3"></script>
+  <script src="texts.js?v=20261222-5"></script>
   <script>
     (() => {
       const message = document.querySelector("#finishMessage");
       const query = new URLSearchParams(location.search);
       message.textContent = window.GAME_TEXTS?.finish || "Ты большая умница — ты справилась! ❤️";
-      let gems = 0, cans = 0;
+      const totals = { gems: 64, cans: 3, kinder: 8 };
+      let collected = { gems: 0, cans: 0, kinder: 0 };
       try {
-        gems = Number(localStorage.getItem("platformer-final-gems") || 0);
-        cans = Number(localStorage.getItem("platformer-final-cans") || 0);
+        collected.gems = Math.max(0, Math.min(totals.gems, Number(localStorage.getItem("platformer-final-gems") || 0)));
+        collected.cans = Math.max(0, Math.min(totals.cans, Number(localStorage.getItem("platformer-final-cans") || 0)));
+        collected.kinder = Math.max(0, Math.min(totals.kinder, Number(localStorage.getItem("platformer-final-kinder") || 0)));
       } catch (error) {
         console.warn("Статистика прохождения недоступна:", error);
       }
-      document.querySelector("#finishStats").textContent =
-        "Собрано: " + gems + " алмазов и " + cans + " банок энергетика.";
+      document.querySelector("#finishGemsCount").textContent = collected.gems + " / " + totals.gems;
+      document.querySelector("#finishCansCount").textContent = collected.cans + " / " + totals.cans;
+      document.querySelector("#finishKinderCount").textContent = collected.kinder + " / " + totals.kinder;
+      const totalCollected = collected.gems + collected.cans + collected.kinder;
+      const totalAvailable = totals.gems + totals.cans + totals.kinder;
+      document.querySelector("#finishTotal").textContent =
+        "Всего собрано " + totalCollected + " из " + totalAvailable + " спрятанных предметов";
+      // Используем те же изображения предметов, что и на странице перед игрой.
+      const sheet = new Image();
+      sheet.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = sheet.naturalWidth;
+        canvas.height = sheet.naturalHeight;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(sheet, 0, 0);
+        const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = image.data, w = canvas.width, h = canvas.height;
+        const seen = new Uint8Array(w * h), stack = [];
+        const white = p => data[p * 4] > 238 && data[p * 4 + 1] > 238 && data[p * 4 + 2] > 238;
+        for (let x = 0; x < w; x++) { stack.push(x, (h - 1) * w + x); }
+        for (let y = 0; y < h; y++) { stack.push(y * w, y * w + w - 1); }
+        while (stack.length) {
+          const p = stack.pop();
+          if (p < 0 || p >= w * h || seen[p] || !white(p)) continue;
+          seen[p] = 1;
+          if (p % w) stack.push(p - 1);
+          if (p % w < w - 1) stack.push(p + 1);
+          if (p >= w) stack.push(p - w);
+          if (p < w * (h - 1)) stack.push(p + w);
+        }
+        for (let p = 0; p < seen.length; p++) if (seen[p]) data[p * 4 + 3] = 0;
+        ctx.putImageData(image, 0, 0);
+        const draw = (id, sx, sy, sw, sh) => {
+          const target = document.getElementById(id);
+          target.getContext("2d").drawImage(canvas, sx, sy, sw, sh, 0, 0, target.width, target.height);
+        };
+        draw("finishCan", 65, 55, 405, 770);
+        draw("finishKinder", 1170, 55, 560, 760);
+        draw("finishGem", 500, 130, 650, 650);
+      };
+      sheet.src = "assets/items/7B8BF6E9-94E4-47AA-B3D0-D08543F36B0C.png?v=20261222-2";
       document.querySelector("#againButton").addEventListener("click", () => {
         location.href = "index.html" + (query.has("test") ? "?test" : "");
       });
