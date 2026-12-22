@@ -151,11 +151,13 @@
       gems.push({x:pos.x+16,y:pos.y+16,r:16,phase:scene*.63+i*.7,taken:false});
     });
   }
-  // One Adrenaline Rush can in each of the four crouch-only passages.
-  // The cans are compact enough to fit below the low tunnel beam and rest on the ground platform.
+  // One Adrenaline Rush can sits on the floor INSIDE each crouch passage,
+  // directly beneath its low roof (not on top of the roof platform).
   [1,5,9,13].forEach((scene,i)=>{
-    const pos=placeOnPlatform(scene,500,32,34);
-    energyCans.push({...pos,w:32,h:34,phase:i*.9,taken:false});
+    const zone=crouchZones.find(z=>Math.floor(z.x/sceneWidth)===scene);
+    const x=zone?zone.x+(zone.w-32)/2:scene*sceneWidth+496;
+    const y=455-34; // floor level 455; the can stands inside the tunnel clearance.
+    energyCans.push({x,y,w:32,h:34,phase:i*.9,taken:false});
   });
   // Eight Kinder eggs, all resting on platform surfaces.
   [0,2,4,6,8,10,12,14].forEach((scene,i)=>{
