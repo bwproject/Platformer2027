@@ -321,7 +321,7 @@
       const destinationX=Math.round((i*sceneWidth-world.camera)*RENDER_SCALE);
       ctx.drawImage(backgroundSheet,
         col*cellW,row*cellH,cellW,cellH,
-        destinationX,0,canvas.width/sceneCount*sceneCount/sceneCount,canvas.height);
+        destinationX,0,sceneWidth*RENDER_SCALE,canvas.height);
     }
     ctx.restore();
   }
