@@ -12,10 +12,18 @@
   <section class="game-frame" aria-label="Игровое поле">
     <canvas id="game" width="960" height="540" aria-label="2D платформер"></canvas>
     <div class="hud"><div class="level-tag"><span class="live-dot"></span><span id="levelName">ЛОКАЦИЯ 01 · ИСТОРИЧЕСКИЙ ЦЕНТР</span></div><div class="progress"><div id="progressFill"></div></div></div>
-    <section id="screen" class="screen"><div class="screen-card"><div class="eyebrow">МАЛЕНЬКОЕ ПРИКЛЮЧЕНИЕ</div>
-      <h1 id="screenTitle">ВРЕМЯ<br><em>ПРИКЛЮЧЕНИЙ</em></h1><p id="screenText">Собери все светящиеся кристаллы и доберись до финиша.</p>
-      <button id="playButton" class="primary-button">НАЧАТЬ ИГРУ <span>→</span></button>
-      <div class="controls-hint">A / D или ← / → — движение <i>·</i> SPACE — прыжок <i>·</i> S — присесть</div></div></section>
+    <section id="screen" class="screen menu-screen">
+      <div class="snow snow-one">❄</div><div class="snow snow-two">✦</div><div class="snow snow-three">❄</div>
+      <div class="screen-card">
+        <div class="menu-mark"><span>❄</span> ЗИМНИЙ ЕКАТЕРИНБУРГ <span>❄</span></div>
+        <div class="eyebrow">ОДНА БОЛЬШАЯ ЗИМНЯЯ ИСТОРИЯ</div>
+        <h1 id="screenTitle">НОВОГОДНИЕ<br><em>ПРИКЛЮЧЕНИЯ</em></h1>
+        <p id="screenText">Отправляйся в праздничное путешествие по заснеженному Екатеринбургу. Исследуй 16 локаций и собирай волшебные кристаллы!</p>
+        <button id="playButton" class="primary-button">НАЧАТЬ НОВОГОДНЕЕ ПРИКЛЮЧЕНИЕ <span>→</span></button>
+        <div class="menu-features"><span>✧ 16 ЛОКАЦИЙ</span><span>✧ ЗИМНИЙ ГОРОД</span><span>✧ КРИСТАЛЛЫ</span></div>
+        <div class="controls-hint">A / D или ← / → — движение <i>·</i> SPACE — прыжок <i>·</i> S — присесть</div>
+      </div>
+    </section>
     <div class="touch-controls" aria-label="Мобильное управление"><div class="touch-move"><button data-key="left" aria-label="Влево">←</button><button data-key="right" aria-label="Вправо">→</button></div><div class="touch-actions"><button data-key="crouch" aria-label="Присесть">↓</button><button data-key="jump" class="jump-button" aria-label="Прыжок">↑</button></div></div>
   </section><footer><span>PLATFORMER2027</span><span>СОБИРАЙ · ПРЫГАЙ · ИССЛЕДУЙ</span><button id="restartButton">↻ ЗАНОВО</button></footer>
 </main><script src="game.js"></script></body></html>
