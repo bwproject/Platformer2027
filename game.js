@@ -27,8 +27,8 @@
   };
   Object.values(sounds).forEach(audio=>{audio.preload='auto';audio.volume=.55});
   sounds.footsteps.loop=true;sounds.footsteps.volume=.28;
-  let soundEnabled=true,audioUnlocked=false;
-  function unlockAudio(){audioUnlocked=true}
+  let soundEnabled=window.PlatformerMusic?.isEnabled()??true,audioUnlocked=false;
+  function unlockAudio(){audioUnlocked=true;window.PlatformerMusic?.unlock()}
   function playSound(name){
     if(!soundEnabled||!audioUnlocked)return;
     const audio=sounds[name];if(!audio)return;
@@ -242,6 +242,7 @@
   document.querySelector('#restartButton').addEventListener('click',()=>{reset();gameState='playing';screen.classList.add('hidden')});
   soundButton.addEventListener('click',e=>{
     unlockAudio();soundEnabled=!soundEnabled;
+    window.PlatformerMusic?.setEnabled(soundEnabled);
     e.currentTarget.textContent=soundEnabled?'♫':'♪';
     e.currentTarget.setAttribute('aria-label',soundEnabled?'Выключить звук':'Включить звук');
     if(!soundEnabled)stopFootsteps();
