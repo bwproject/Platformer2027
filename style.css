@@ -49,3 +49,5 @@
 .countdown-panel.test-mode{border-color:rgba(185,243,107,.55);background:rgba(74,112,42,.16)}
 .menu-screen .primary-button:disabled{cursor:not-allowed;filter:grayscale(.72);opacity:.48;box-shadow:none}
 @media(max-width:650px){.menu-art{height:76px;margin-bottom:10px}.menu-art small{font-size:7px}.countdown-panel{padding:9px 10px;margin-bottom:12px}.countdown-caption{font-size:7px}.countdown-note{font-size:8px}.countdown{font-size:clamp(17px,5vw,24px)}}
+
+.message-screen .menu-art,.message-screen .countdown-panel{display:none}
