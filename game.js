@@ -28,7 +28,7 @@
   // Pixel-art HUD atlas: the empty frames and the filled hearts/mana are parts of one image.
   const hudSheet=new Image();
   hudSheet.src='assets/706212CB-24BC-4529-9C8A-8B10363C7677.png';
-  const HUD={x:14,y:12,w:520};
+  const HUD={x:14,y:12,w:360};
   const collectibleSheet=new Image();
   collectibleSheet.src='assets/2B725740-D645-46F4-B000-6243B0CABC47.png';
   const backgroundSheet=new Image();
@@ -224,7 +224,31 @@
   }
   function draw(){
     ctx.clearRect(0,0,W,H);drawBackground();ctx.save();ctx.translate(-world.camera,0);
-    platforms.forEach(p=>{if(p.ground)return;roundedRect(p.x,p.y,p.w,p.h,7,'#243b43');roundedRect(p.x,p.y,p.w,7,4,'#a5cf83')});
+    // Dark, clearly visible pits show exactly where the ground is missing.
+    for(let scene=0;scene<sceneCount;scene++){
+      const base=scene*sceneWidth;
+      [[base+300,90],[base+650,90]].forEach(([pitX,pitW])=>{
+        const gradient=ctx.createLinearGradient(0,455,0,H);
+        gradient.addColorStop(0,'#071323');gradient.addColorStop(1,'#020812');
+        ctx.fillStyle=gradient;ctx.fillRect(pitX,455,pitW,H-455);
+        ctx.fillStyle='#8eb9c4';ctx.fillRect(pitX,455,3,13);ctx.fillRect(pitX+pitW-3,455,3,13);
+        ctx.fillStyle='rgba(92,151,179,.18)';ctx.fillRect(pitX+5,470,pitW-10,2);
+      });
+    }
+    platforms.forEach(p=>{
+      if(p.ground){
+        // Solid snowy ground platforms with a bright edge and a visible side face.
+        ctx.fillStyle='#172d3a';ctx.fillRect(p.x,p.y,p.w,p.h);
+        ctx.fillStyle='#45616a';ctx.fillRect(p.x,p.y+9,p.w,p.h-9);
+        ctx.fillStyle='#d9f0e7';ctx.fillRect(p.x,p.y,p.w,7);
+        ctx.fillStyle='#a5cf83';ctx.fillRect(p.x,p.y+7,p.w,4);
+        ctx.fillStyle='rgba(255,255,255,.55)';
+        ctx.fillRect(p.x+8,p.y+1,Math.max(0,p.w-16),1);
+      }else{
+        roundedRect(p.x,p.y,p.w,p.h,7,'#243b43');
+        roundedRect(p.x,p.y,p.w,7,4,'#a5cf83');
+      }
+    });
     // Visible low snowy roofs mark passages that require crouching.
     crouchZones.forEach(z=>{
       roundedRect(z.x,390,z.w,25,7,'#243b43');
@@ -246,13 +270,13 @@
   function drawHudOverlay(){
     if(!hudSheet.complete||!hudSheet.naturalWidth)return;
     const sx=hudSheet.naturalWidth/1648,sy=hudSheet.naturalHeight/944;
-    const scale=Math.min(.36,(W-24)/1515),dx=12,dy=12;
+    const scale=Math.min(.24,(W-24)/1515),dx=12,dy=12;
     ctx.save();ctx.imageSmoothingEnabled=false;
     // Main frame: portrait, heart outlines, meters and collectible panels.
     ctx.drawImage(hudSheet,65*sx,10*sy,1515*sx,700*sy,dx,dy,1515*scale,700*scale);
     // Filled hearts from the lower sample row, aligned over the five heart slots.
     ctx.drawImage(hudSheet,560*sx,728*sy,510*sx,82*sy,
-      dx+(550-65)*scale,dy+(42-10)*scale,510*scale,82*scale);
+      dx+(550-65)*scale,dy+(42-10)*scale,680*scale,82*scale);
     // Pixel-art fills for the two status meters.
     const meterX=dx+(660-65)*scale,meterW=805*scale,meterH=24*scale;
     ctx.drawImage(hudSheet,520*sx,810*sy,600*sx,55*sy,meterX,dy+(224-10)*scale,meterW,meterH);
