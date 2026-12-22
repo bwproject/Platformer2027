@@ -1,0 +1,56 @@
+name: Deploy Platformer2027
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - 'style.css'
+      - 'game.js'
+      - 'assets/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: platformer2027-production-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy to ProjectBW server
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install SSH tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openssh-client sshpass
+
+      - name: Upload game files over SSH
+        env:
+          SSHPASS: ${{ secrets.SERVER_PASSWORD }}
+        run: |
+          set -Eeuo pipefail
+
+          if [ -z "${SSHPASS}" ]; then
+            echo "::error::GitHub Secret SERVER_PASSWORD is not configured."
+            exit 1
+          fi
+
+          export SSHPASS
+          SSH_OPTS="-o StrictHostKeyChecking=accept-new -o ConnectTimeout=20"
+
+          sshpass -e ssh ${SSH_OPTS} root@ip.projectbw.ru \
+            "mkdir -p '/hdd/compose/pelican-wings/volumes/f1972106-319b-4063-a001-3fbd0f10f66c/webroot/projectbw.ru/2027'"
+
+          tar -czf - index.html style.css game.js assets \
+            | sshpass -e ssh ${SSH_OPTS} root@ip.projectbw.ru \
+              "tar -xzf - -C '/hdd/compose/pelican-wings/volumes/f1972106-319b-4063-a001-3fbd0f10f66c/webroot/projectbw.ru/2027'"
+
+          echo "Deployment completed successfully."
