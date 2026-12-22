@@ -405,7 +405,7 @@
     if(!hudSheet.complete||!hudSheet.naturalWidth)return;
     const sx=hudSheet.naturalWidth/1672,sy=hudSheet.naturalHeight/941;
     // Keep the HUD compact and calculate overlay positions relative to the cropped atlas panel.
-    const scale=Math.min(.18,(W-24)/1305),dx=12,dy=12;
+    const scale=Math.min(.18,(W-24)/1305),dx=W-12-1305*scale,dy=12;
     const panelSourceX=175,panelSourceY=8;
     ctx.save();ctx.imageSmoothingEnabled=false;
     // Upper panel: portrait, six empty hearts and empty mana bar.
@@ -436,6 +436,7 @@
     const countY=dy+(282+(414-288))*scale;
     ctx.fillText(String(energyDrinks),dx+(492-panelSourceX)*scale,countY);
     ctx.fillText(String(collected),dx+(935-panelSourceX)*scale,countY);
+    ctx.fillText(String(kinderCollected),dx+(1375-panelSourceX)*scale,countY);
     ctx.restore();
   }
   function frame(t){const dt=Math.min((t-lastTime)/1000||0,.033);lastTime=t;update(dt);draw();requestAnimationFrame(frame)}
