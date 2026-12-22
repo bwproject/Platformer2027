@@ -29,8 +29,22 @@
   const hudSheet=new Image();
   hudSheet.src='assets/hud/BF607DAB-70C1-47C1-BDE0-94C08EA2AEBD.png';
   const HUD={x:14,y:12,w:360};
-  const collectibleSheet=new Image();
-  collectibleSheet.src='assets/2B725740-D645-46F4-B000-6243B0CABC47.png';
+  const itemsSheet=new Image();
+  itemsSheet.src='assets/items/7B8BF6E9-94E4-47AA-B3D0-D08543F36B0C.png';
+  let processedItems=null;
+  itemsSheet.onload=()=>{
+    const off=document.createElement('canvas');off.width=itemsSheet.naturalWidth;off.height=itemsSheet.naturalHeight;
+    const ox=off.getContext('2d',{willReadFrequently:true});ox.drawImage(itemsSheet,0,0);
+    const image=ox.getImageData(0,0,off.width,off.height),d=image.data,w=off.width,h=off.height;
+    const seen=new Uint8Array(w*h),stack=[];
+    const isBg=p=>d[p*4]>238&&d[p*4+1]>238&&d[p*4+2]>238;
+    for(let x=0;x<w;x++){stack.push(x);stack.push((h-1)*w+x)}
+    for(let y=0;y<h;y++){stack.push(y*w);stack.push(y*w+w-1)}
+    while(stack.length){const p=stack.pop();if(p<0||p>=w*h||seen[p]||!isBg(p))continue;seen[p]=1;
+      if(p%w)stack.push(p-1);if(p%w<w-1)stack.push(p+1);if(p>=w)stack.push(p-w);if(p<w*(h-1))stack.push(p+w)}
+    for(let p=0;p<seen.length;p++)if(seen[p])d[p*4+3]=0;
+    ox.putImageData(image,0,0);processedItems=off;
+  };
   const backgroundSheet=new Image();
   backgroundSheet.src='assets/72741406-5E68-4496-9AEF-55601BA96E8B.png?v=20261222-3';
   backgroundSheet.onload=()=>{};
@@ -88,7 +102,7 @@
       );
     }
   }
-  const gems=[],energyCans=[];
+  const gems=[],energyCans=[],kinderEggs=[];
   for(let scene=0;scene<sceneCount;scene++){
     const x=scene*sceneWidth;
     const localPlatforms=[
@@ -96,24 +110,28 @@
     ];
     platforms.push(...localPlatforms);
     [[x+115,410],[x+300,335],[x+555,300],[x+795,350]].forEach(([gx,gy],i)=>gems.push({x:gx,y:gy,r:16,phase:scene*.63+i*.7,taken:false}));
-    // Two Adrenaline Rush cans in every district, placed along the route.
-    [[x+205,405],[x+690,405]].forEach(([cx,cy],i)=>energyCans.push({x:cx,y:cy,w:30,h:48,phase:scene*.8+i*.9,taken:false}));
+
   }
+  // Exactly three Adrenaline Rush cans across the whole adventure.
+  [1,7,13].forEach((scene,i)=>energyCans.push({x:scene*sceneWidth+250,y:405,w:42,h:68,phase:i*.9,taken:false}));
+  // Eight Kinder eggs: one in every other district.
+  [0,2,4,6,8,10,12,14].forEach((scene,i)=>kinderEggs.push({x:scene*sceneWidth+690,y:390,w:54,h:78,phase:i*.7,taken:false}));
   const spawn={x:75,y:403};
   let player,collected,gameState='playing',lastTime=0,elapsed=0,best=Number(localStorage.getItem('platformer-best')||0),finishing=false;
   const maxHealth=6,maxMana=100,mana=100;
   let health=maxHealth;
-  let energyDrinks=0;
+  let energyDrinks=0,kinderCollected=0;
   bestCount.textContent=best;
   function reset(){
     health=maxHealth;
     player={x:spawn.x,y:spawn.y,w:30,h:52,vx:0,vy:0,onGround:false,face:1,walk:0,animTime:0};
-    gems.forEach(g=>g.taken=false);energyCans.forEach(c=>c.taken=false);
-    collected=0;energyDrinks=0;world.camera=0;elapsed=0;updateHud();
+    gems.forEach(g=>g.taken=false);energyCans.forEach(c=>c.taken=false);kinderEggs.forEach(e=>e.taken=false);
+    collected=0;energyDrinks=0;kinderCollected=0;world.camera=0;elapsed=0;updateHud();
   }
   function updateHud(){
     coinCount.textContent=collected+' / '+gems.length;
     if(energyCount)energyCount.textContent=energyDrinks+' / '+energyCans.length;
+    const eggCount=document.querySelector('#eggCount');if(eggCount)eggCount.textContent=kinderCollected+' / '+kinderEggs.length;
     progressFill.style.width=(collected/gems.length*100)+'%';
     const scene=Math.min(sceneCount-1,Math.floor(Math.max(0,player?player.x:0)/sceneWidth));
     levelName.textContent='ЛОКАЦИЯ '+String(scene+1).padStart(2,'0')+' · '+sceneNames[scene]+' · '+challengeNames[scene%4];
@@ -166,6 +184,7 @@
     }
     for(const gem of gems)if(!gem.taken&&overlap(player,{x:gem.x-gem.r,y:gem.y-gem.r,w:gem.r*2,h:gem.r*2})){gem.taken=true;collected++;updateHud()}
     for(const can of energyCans)if(!can.taken&&overlap(player,{x:can.x-8,y:can.y-8,w:can.w+16,h:can.h+16})){can.taken=true;energyDrinks++;updateHud()}
+    for(const egg of kinderEggs)if(!egg.taken&&overlap(player,{x:egg.x-8,y:egg.y-8,w:egg.w+16,h:egg.h+16})){egg.taken=true;kinderCollected++;updateHud()}
     world.camera=Math.max(0,Math.min(world.width-W,player.x-W*.38));
     updateHud();
     // Complete the run as soon as the player reaches the finish marker.
@@ -278,8 +297,9 @@
       roundedRect(b.x,b.y,b.w,b.h,8,'#e8f4ed');
       roundedRect(b.x+4,b.y+5,b.w-8,8,4,'#b9d9cf');
     });
-    gems.forEach(g=>{if(g.taken)return;ctx.save();ctx.translate(g.x,g.y+Math.sin(elapsed*3+g.phase)*5);ctx.rotate(Math.sin(elapsed*1.5+g.phase)*.12);ctx.shadowColor='#62aaff';ctx.shadowBlur=20;if(collectibleSheet.complete&&collectibleSheet.naturalWidth){ctx.drawImage(collectibleSheet,770,270,680,580,-20,-19,40,38)}else{ctx.fillStyle='#c9eaff';ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(13,0);ctx.lineTo(0,16);ctx.lineTo(-13,0);ctx.closePath();ctx.fill()}ctx.restore()});
-    energyCans.forEach(c=>{if(c.taken)return;ctx.save();ctx.translate(c.x+c.w/2,c.y+c.h/2+Math.sin(elapsed*3+c.phase)*4);ctx.shadowColor='#ffb52e';ctx.shadowBlur=18;if(collectibleSheet.complete&&collectibleSheet.naturalWidth){ctx.drawImage(collectibleSheet,125,35,490,960,-14,-25,28,50)}else{roundedRect(-10,-22,20,44,5,'#171b2a');roundedRect(-8,-20,16,5,2,'#e6a62e')}ctx.restore()});
+    gems.forEach(g=>{if(g.taken)return;ctx.save();ctx.translate(g.x,g.y+Math.sin(elapsed*3+g.phase)*5);ctx.shadowColor='#62aaff';ctx.shadowBlur=18;if(processedItems){ctx.drawImage(processedItems,500,130,650,650,-23,-23,46,46)}else{ctx.fillStyle='#c9eaff';ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(13,0);ctx.lineTo(0,16);ctx.lineTo(-13,0);ctx.closePath();ctx.fill()}ctx.restore()});
+    energyCans.forEach(can=>{if(can.taken)return;ctx.save();ctx.translate(can.x+can.w/2,can.y+can.h/2+Math.sin(elapsed*3+can.phase)*4);ctx.shadowColor='#ffb52e';ctx.shadowBlur=18;if(processedItems)ctx.drawImage(processedItems,65,55,405,770,-can.w/2,-can.h/2,can.w,can.h);else{roundedRect(-12,-27,24,54,5,'#171b2a');roundedRect(-10,-25,20,6,2,'#e6a62e')}ctx.restore()});
+    kinderEggs.forEach(egg=>{if(egg.taken)return;ctx.save();ctx.translate(egg.x+egg.w/2,egg.y+egg.h/2+Math.sin(elapsed*2.5+egg.phase)*4);ctx.shadowColor='#ff69d4';ctx.shadowBlur=18;if(processedItems)ctx.drawImage(processedItems,1170,55,560,760,-egg.w/2,-egg.h/2,egg.w,egg.h);else{ctx.fillStyle='#ff72d2';ctx.beginPath();ctx.ellipse(0,0,egg.w/2,egg.h/2,0,0,Math.PI*2);ctx.fill()}ctx.restore()});
     drawCharacter();
     ctx.fillStyle='#e7f2e9';ctx.fillRect(world.width-75,310,5,145);ctx.fillStyle='#b9f36b';ctx.beginPath();ctx.moveTo(world.width-70,312);ctx.lineTo(world.width-20,326);ctx.lineTo(world.width-70,345);ctx.closePath();ctx.fill();
     ctx.restore();
