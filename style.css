@@ -27,3 +27,6 @@
 .love-letter strong{display:block;color:#ffe5ef;font-size:14px;margin-bottom:5px}
 .love-letter span{display:inline-block;margin-top:7px;color:#ffb8d0;font-weight:800;font-size:14px}
 @media(max-width:650px){.love-letter{font-size:10px;line-height:1.5;margin-bottom:12px;padding:9px 11px}.love-letter strong,.love-letter span{font-size:11px}}
+
+/* Compact collectible counters on narrow screens */
+@media(max-width:650px){.top-stats{gap:7px}.top-stats span:not(.divider){display:none}.top-stats strong{font-size:12px}.top-stats .divider{height:15px;margin:0 2px}}
