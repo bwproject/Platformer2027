@@ -1,1 +1,107 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101827"><title>Для тебя, Лиза ❤️</title><link rel="stylesheet" href="style.css"></head><body class="page-body"><main class="landing-page"><section class="landing-card story-card"><div class="menu-mark"><span>❄</span> ОСОБЕННОЕ ПОСЛАНИЕ <span>❄</span></div><div class="eyebrow">ПЕРЕД НАЧАЛОМ ПРИКЛЮЧЕНИЯ</div><h1>ДЛЯ ТЕБЯ,<br><em>ЛИЗА ❤️</em></h1><p id="openingMessage" class="story-text" style="white-space: pre-line"></p><button id="confirmButton" class="primary-button">Я ГОТОВА, НАЧИНАЕМ <span>→</span></button></section></main><script src="texts.js?v=20261222-2"></script><script>document.querySelector("#openingMessage").textContent=window.GAME_TEXTS.intro;document.querySelector('#confirmButton').addEventListener('click',()=>{const test=new URLSearchParams(location.search).has('test');location.href='game.html'+(test?'?test':'')})</script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <title>Для тебя, Лиза ❤️</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    html { min-height: 100%; }
+    body.page-body {
+      min-height: 100svh;
+      width: 100%;
+      margin: 0;
+      padding: clamp(16px, 4vw, 48px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      background-color: #081426;
+      background-image: linear-gradient(rgba(5, 14, 29, .38), rgba(5, 14, 29, .52)),
+        url("assets/index/4FB81937-0887-4E2F-841C-572AAB8E1D64.png?v=20261222-1");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+    .intro-page {
+      width: min(100%, 1080px);
+      margin: auto;
+    }
+    .story-card {
+      width: 100%;
+      padding: clamp(26px, 5vw, 64px);
+      border: 1px solid rgba(211, 235, 248, .30);
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(16, 39, 62, .48), rgba(7, 20, 37, .56));
+      box-shadow: 0 30px 90px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.12);
+      text-align: center;
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+    .story-card .menu-mark {
+      margin-bottom: 20px;
+      color: #d7edfa;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 3px;
+    }
+    .story-card .eyebrow {
+      margin-bottom: 14px;
+      color: #c9f58a;
+      font-size: 12px;
+      letter-spacing: 3px;
+    }
+    .story-card h1 {
+      margin: 0 0 28px;
+      font-size: clamp(38px, 6vw, 64px);
+      line-height: 1.08;
+      text-align: center;
+    }
+    .story-card .story-text {
+      max-width: 900px;
+      margin: 0 auto 34px;
+      color: #f0f7fc;
+      font-size: clamp(19px, 2.2vw, 27px);
+      font-weight: 500;
+      line-height: 1.75;
+      text-align: center;
+      white-space: pre-line;
+      text-shadow: 0 2px 12px rgba(0,0,0,.45);
+    }
+    .story-card .primary-button {
+      min-height: 62px;
+      padding: 17px 30px;
+    }
+    @media (max-width: 767.98px) {
+      body.page-body { padding: 14px; background-attachment: scroll; }
+      .story-card { padding: 28px 20px; border-radius: 21px; }
+      .story-card .menu-mark { font-size: 10px; letter-spacing: 2px; }
+      .story-card .eyebrow { font-size: 10px; letter-spacing: 2px; }
+      .story-card h1 { margin-bottom: 22px; }
+      .story-card .story-text { font-size: clamp(17px, 4.5vw, 21px); line-height: 1.65; margin-bottom: 28px; }
+      .story-card .primary-button { width: 100%; }
+    }
+  </style>
+</head>
+<body class="page-body">
+  <main class="intro-page">
+    <section class="landing-card story-card">
+      <div class="menu-mark">ОСОБЕННОЕ ПОСЛАНИЕ</div>
+      <div class="eyebrow">ПЕРЕД НАЧАЛОМ ПРИКЛЮЧЕНИЯ</div>
+      <h1>ДЛЯ ТЕБЯ,<br><em>ЛИЗА ❤️</em></h1>
+      <p id="openingMessage" class="story-text"></p>
+      <button id="confirmButton" class="primary-button">Я ГОТОВА, НАЧИНАЕМ <span>→</span></button>
+    </section>
+  </main>
+  <script src="texts.js?v=20261222-2"></script>
+  <script>
+    document.querySelector("#openingMessage").textContent = window.GAME_TEXTS.intro;
+    document.querySelector("#confirmButton").addEventListener("click", () => {
+      const test = new URLSearchParams(location.search).has("test");
+      location.href = "game.html" + (test ? "?test" : "");
+    });
+  </script>
+</body>
+</html>
