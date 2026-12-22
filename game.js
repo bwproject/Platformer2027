@@ -57,6 +57,27 @@
       {x:x+740,y:455,w:220,h:100,ground:true}
     );
   }
+  // Each district introduces a different movement challenge.
+  const crouchZones=[],jumpBlocks=[],challengeNames=['ПРЫЖКИ ЧЕРЕЗ ПРОПАСТИ','ПРОХОД ТОЛЬКО ПРИСЕВ','ПРЫЖКИ ЧЕРЕЗ СУГРОБЫ','ЧЕРЕДОВАНИЕ ПЛАТФОРМ'];
+  for(let scene=0;scene<sceneCount;scene++){
+    const x=scene*sceneWidth,kind=scene%4;
+    if(kind===1){
+      crouchZones.push({x:x+405,w:215});
+    }else if(kind===2){
+      // Snowdrifts are solid raised steps: run into them and jump over.
+      jumpBlocks.push(
+        {x:x+430,y:420,w:42,h:35},
+        {x:x+555,y:405,w:48,h:50}
+      );
+    }else if(kind===3){
+      // Extra raised stepping stones make this district a short platforming section.
+      platforms.push(
+        {x:x+300,y:410,w:85,h:16},
+        {x:x+410,y:365,w:90,h:16},
+        {x:x+530,y:410,w:90,h:16}
+      );
+    }
+  }
   const gems=[];
   for(let scene=0;scene<sceneCount;scene++){
     const x=scene*sceneWidth;
@@ -77,12 +98,13 @@
     coinCount.textContent=collected+' / '+gems.length;
     progressFill.style.width=(collected/gems.length*100)+'%';
     const scene=Math.min(sceneCount-1,Math.floor(Math.max(0,player?player.x:0)/sceneWidth));
-    levelName.textContent='ЛОКАЦИЯ '+String(scene+1).padStart(2,'0')+' · '+sceneNames[scene];
+    levelName.textContent='ЛОКАЦИЯ '+String(scene+1).padStart(2,'0')+' · '+sceneNames[scene]+' · '+challengeNames[scene%4];
   }
   function showScreen(mode){
     gameState=mode;screen.classList.remove('hidden');screen.classList.toggle('menu-screen',mode==='menu');
     if(mode==='menu'){title.innerHTML='НОВОГОДНИЕ<br><em>ПРИКЛЮЧЕНИЯ</em>';screenText.textContent='Отправляйся в праздничное путешествие по заснеженному Екатеринбургу. Исследуй 16 локаций и собирай волшебные кристаллы!';playButton.innerHTML='НАЧАТЬ НОВОГОДНЕЕ ПРИКЛЮЧЕНИЕ <span>→</span>'}
-    if(mode==='won'){title.innerHTML='ГОРОД<br><em>ПРОЙДЕН!</em>';screenText.textContent='Ты преодолел все 16 локаций и собрал '+collected+' из '+gems.length+' кристаллов. Отличная работа!';playButton.innerHTML='ПРОЙТИ ЕЩЁ РАЗ <span>↻</span>'}\n    if(mode==='lost'){title.innerHTML='УПС!<br><em>ТЫ УПАЛ</em>';screenText.textContent='Не удалось перепрыгнуть пропасть. Попробуй пройти маршрут заново — все кристаллы вернутся на свои места.';playButton.innerHTML='НАЧАТЬ ЗАНОВО <span>↻</span>'}
+    if(mode==='won'){title.innerHTML='ГОРОД<br><em>ПРОЙДЕН!</em>';screenText.textContent='Ты преодолел все 16 локаций и собрал '+collected+' из '+gems.length+' кристаллов. Отличная работа!';playButton.innerHTML='ПРОЙТИ ЕЩЁ РАЗ <span>↻</span>'}
+    if(mode==='lost'){title.innerHTML='УПС!<br><em>ТЫ УПАЛ</em>';screenText.textContent='Не удалось перепрыгнуть пропасть. Попробуй пройти маршрут заново — все кристаллы вернутся на свои места.';playButton.innerHTML='НАЧАТЬ ЗАНОВО <span>↻</span>'}
     if(mode==='paused'){title.innerHTML='ПАУЗА';screenText.textContent='Передохни немного — путешествие подождёт.';playButton.innerHTML='ПРОДОЛЖИТЬ <span>→</span>'}
   }
   function start(){if(gameState==='won'||gameState==='lost'||gameState==='menu')reset();gameState='playing';screen.classList.add('hidden')}
@@ -107,13 +129,25 @@
     const crouch=keys.crouch&&player.onGround,targetH=crouch?30:52;
     if(player.h!==targetH){player.y+=player.h-targetH;player.h=targetH}
     const direction=(keys.right?1:0)-(keys.left?1:0);
-    player.vx=direction*(crouch?150:260);if(direction)player.face=direction;
+    // Low passages reject a standing player; crouch to move through safely.
+    const nextX=player.x+direction*(crouch?150:260)*dt;
+    const blockedByTunnel=!crouchZones.every(z=>!(nextX+player.w>z.x&&nextX<z.x+z.w)||player.h<=32);
+    player.vx=blockedByTunnel?0:direction*(crouch?150:260);if(direction&&player.vx)player.face=direction;
     player.walk+=Math.abs(player.vx)*dt*.035;player.animTime+=dt;
     if(keys.jump&&player.onGround&&!crouch){player.vy=-570;player.onGround=false;keys.jump=false}
     player.vy=Math.min(player.vy+1500*dt,850);
     const oldY=player.y;player.x=Math.max(0,Math.min(world.width-player.w,player.x+player.vx*dt));
     player.y+=player.vy*dt;player.onGround=false;
     for(const p of platforms)if(player.x+player.w>p.x&&player.x<p.x+p.w&&oldY+player.h<=p.y+8&&player.y+player.h>=p.y&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.onGround=true}
+    // Snowdrifts block ground movement but can be cleared with a jump.
+    for(const b of jumpBlocks){
+      if(overlap(player,b)){
+        if(oldY+player.h<=b.y+8&&player.vy>=0){player.y=b.y-player.h;player.vy=0;player.onGround=true}
+        else if(oldY>=b.y+b.h-6&&player.vy<0){player.y=b.y+b.h;player.vy=0}
+        else if(player.x+player.w/2<b.x+b.w/2)player.x=b.x-player.w;
+        else player.x=b.x+b.w;
+      }
+    }
     for(const gem of gems)if(!gem.taken&&overlap(player,{x:gem.x-gem.r,y:gem.y-gem.r,w:gem.r*2,h:gem.r*2})){gem.taken=true;collected++;updateHud()}
     world.camera=Math.max(0,Math.min(world.width-W,player.x-W*.38));
     updateHud();
@@ -161,6 +195,16 @@
   function draw(){
     ctx.clearRect(0,0,W,H);drawBackground();ctx.save();ctx.translate(-world.camera,0);
     platforms.forEach(p=>{if(p.ground)return;roundedRect(p.x,p.y,p.w,p.h,7,'#243b43');roundedRect(p.x,p.y,p.w,7,4,'#a5cf83')});
+    // Visible low snowy roofs mark passages that require crouching.
+    crouchZones.forEach(z=>{
+      roundedRect(z.x,390,z.w,25,7,'#243b43');
+      roundedRect(z.x,410,z.w,7,3,'#d9f0e7');
+      for(let x=z.x+12;x<z.x+z.w-8;x+=42)roundedRect(x,415,8,40,3,'#7896a0');
+    });
+    jumpBlocks.forEach(b=>{
+      roundedRect(b.x,b.y,b.w,b.h,8,'#e8f4ed');
+      roundedRect(b.x+4,b.y+5,b.w-8,8,4,'#b9d9cf');
+    });
     gems.forEach(g=>{if(g.taken)return;ctx.save();ctx.translate(g.x,g.y+Math.sin(elapsed*3+g.phase)*5);ctx.rotate(elapsed*.8+g.phase);ctx.shadowColor='#b9f36b';ctx.shadowBlur=22;ctx.fillStyle='#c9ff82';ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(9,0);ctx.lineTo(0,12);ctx.lineTo(-9,0);ctx.closePath();ctx.fill();ctx.restore()});
     drawCharacter();
     ctx.fillStyle='#e7f2e9';ctx.fillRect(world.width-75,310,5,145);ctx.fillStyle='#b9f36b';ctx.beginPath();ctx.moveTo(world.width-70,312);ctx.lineTo(world.width-20,326);ctx.lineTo(world.width-70,345);ctx.closePath();ctx.fill();
