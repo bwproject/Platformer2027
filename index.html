@@ -1,1 +1,183 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101827"><title>Новогодние приключения — Platformer2027</title><link rel="stylesheet" href="style.css"></head><body class="page-body"><main class="landing-page"><div class="landing-snow">❄ <span>✦</span> ❄</div><section class="landing-card"><div class="menu-mark"><span>❄</span> ЗИМНИЙ ЕКАТЕРИНБУРГ <span>❄</span></div><div class="landing-art"><span>❄</span><strong>НОВОГОДНЯЯ ИЛЛЮСТРАЦИЯ</strong><small>КАРТИНКУ ДОБАВИМ ПОЗЖЕ</small><span>✦</span></div><div class="eyebrow">ОДНА БОЛЬШАЯ ЗИМНЯЯ ИСТОРИЯ</div><h1>НОВОГОДНИЕ<br><em>ПРИКЛЮЧЕНИЯ</em></h1><p class="landing-description">Отправляйся в праздничное путешествие по заснеженному Екатеринбургу! Исследуй 16 уникальных локаций, преодолевай препятствия, собирай алмазы и банки Adrenaline Rush. Впереди — маленькое приключение с большим сюрпризом.</p><div id="countdownPanel" class="countdown-panel"><div class="countdown-caption">ДО НАЧАЛА НОВОГОДНЕГО ПРИКЛЮЧЕНИЯ</div><div id="countdown" class="countdown">ЗАГРУЗКА...</div><div id="countdownNote" class="countdown-note">Старт 31 декабря 2026 года в 23:59 по Екатеринбургу</div></div><button id="beginButton" class="primary-button" disabled>НАЧАТЬ ИГРУ <span>→</span></button><div class="menu-features"><span>✧ 16 ЛОКАЦИЙ</span><span>✧ ЗИМНИЙ ГОРОД</span><span>✧ АЛМАЗЫ И ЭНЕРГЕТИКИ</span></div><div class="landing-foot">СОБИРАЙ · ПРЫГАЙ · ИССЛЕДУЙ</div></section></main><script>(()=>{const test=new URLSearchParams(location.search).has('test'),target=Date.UTC(2026,11,31,18,59,0),btn=document.querySelector('#beginButton'),clock=document.querySelector('#countdown'),note=document.querySelector('#countdownNote'),panel=document.querySelector('#countdownPanel');function tick(){const left=target-Date.now(),open=test||left<=0;btn.disabled=!open;panel.classList.toggle('test-mode',test);if(test){clock.textContent='ТЕСТОВЫЙ РЕЖИМ';note.textContent='Ограничение по времени отключено.'}else if(open){clock.textContent='С НОВЫМ 2027 ГОДОМ!';note.textContent='Приключение открыто — можно начинать!'}else{const s=Math.floor(left/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sec=s%60;clock.textContent=d+' дн.  '+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')}}tick();setInterval(tick,250);btn.addEventListener('click',()=>{if(!btn.disabled)location.href='intro.html'+(test?'?test':'')})})();</script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Новогоднее приключение по заснеженному Екатеринбургу. 16 локаций, испытания и сюрприз.">
+  <title>Новогодние приключения — Platformer2027</title>
+
+  <!-- Bootstrap 5: адаптивная сетка и утилиты -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome: декоративные иконки -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Landing page responsive layout */
+    html { min-height: 100%; }
+    body.page-body {
+      min-height: 100svh;
+      width: 100%;
+      padding: clamp(12px, 3vw, 36px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+    .landing-page {
+      width: min(100%, 1040px);
+      margin: auto;
+    }
+    .landing-card {
+      width: 100%;
+      margin-inline: auto;
+      padding: clamp(24px, 5vw, 64px);
+      border-radius: clamp(16px, 2.2vw, 26px);
+    }
+    .landing-art {
+      width: min(100%, 800px);
+    }
+    .landing-card .primary-button {
+      min-width: min(280px, 100%);
+    }
+    .landing-card .primary-button i {
+      margin-left: 14px;
+      transition: transform .2s ease;
+    }
+    .landing-card .primary-button:not(:disabled):hover i {
+      transform: translateX(5px);
+    }
+    .menu-mark i, .landing-snow i, .landing-art i {
+      color: #c9f58a;
+    }
+    .landing-card .menu-features span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .landing-card .menu-features i {
+      color: #c9f58a;
+      font-size: 12px;
+    }
+    .landing-foot {
+      padding-top: 2px;
+    }
+    @media (min-width: 1200px) {
+      .landing-card { padding: 62px 76px; }
+      .landing-art { height: 245px; }
+    }
+    @media (min-width: 768px) and (max-width: 991.98px) {
+      body.page-body { padding: 26px; }
+      .landing-card { padding: 42px 38px; }
+      .landing-art { height: 190px; }
+      .landing-description { max-width: 620px; }
+    }
+    @media (max-width: 767.98px) {
+      body.page-body { padding: 14px; }
+      .landing-card { padding: 28px 20px; }
+      .landing-art { height: clamp(112px, 28vw, 170px); margin-bottom: 20px; }
+      .landing-card .menu-features { gap: 12px 18px; }
+    }
+    @media (max-width: 575.98px) {
+      body.page-body { padding: 10px; align-items: flex-start; }
+      .landing-page { margin-block: auto; }
+      .landing-card { padding: 24px 15px; }
+      .menu-mark { gap: 8px; font-size: 8px; letter-spacing: 1.5px; }
+      .landing-card h1 { font-size: clamp(35px, 10vw, 52px); }
+      .landing-description { font-size: 12px; line-height: 1.7; }
+      .countdown { font-size: clamp(18px, 5.7vw, 27px); }
+      .landing-card .primary-button { width: 100%; min-height: 54px; }
+      .landing-card .menu-features { gap: 10px 14px; font-size: 7px; }
+      .landing-card .menu-features span { white-space: normal; }
+      .landing-foot { font-size: 8px; letter-spacing: 1.5px; }
+    }
+    @media (max-height: 700px) and (min-width: 576px) {
+      body.page-body { align-items: flex-start; }
+      .landing-page { margin-block: auto; }
+      .landing-card { padding-block: 26px; }
+      .landing-art { height: 110px; margin-bottom: 16px; }
+      .landing-description { margin-block: 14px 18px; }
+      .countdown-panel { padding: 11px 14px; margin-bottom: 14px; }
+      .landing-card .menu-features { margin-top: 17px; }
+      .landing-foot { margin-top: 15px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body class="page-body">
+  <main class="landing-page container-fluid px-0">
+    <div class="landing-snow" aria-hidden="true"><i class="fa-regular fa-snowflake"></i><span>✦</span><i class="fa-regular fa-snowflake"></i></div>
+
+    <section class="landing-card">
+      <div class="menu-mark"><i class="fa-regular fa-snowflake" aria-hidden="true"></i> ЗИМНИЙ ЕКАТЕРИНБУРГ <i class="fa-regular fa-snowflake" aria-hidden="true"></i></div>
+
+      <div class="landing-art" aria-label="Место для новогодней иллюстрации">
+        <i class="fa-solid fa-snowflake" aria-hidden="true"></i>
+        <strong>НОВОГОДНЯЯ ИЛЛЮСТРАЦИЯ</strong>
+        <small>КАРТИНКУ ДОБАВИМ ПОЗЖЕ</small>
+        <i class="fa-solid fa-star" aria-hidden="true"></i>
+      </div>
+
+      <div class="eyebrow">ОДНА БОЛЬШАЯ ЗИМНЯЯ ИСТОРИЯ</div>
+      <h1>НОВОГОДНИЕ<br><em>ПРИКЛЮЧЕНИЯ</em></h1>
+      <p class="landing-description">Отправляйся в праздничное путешествие по заснеженному Екатеринбургу! Исследуй 16 уникальных локаций, преодолевай препятствия, собирай алмазы и банки Adrenaline Rush. Впереди — маленькое приключение с большим сюрпризом.</p>
+
+      <div id="countdownPanel" class="countdown-panel">
+        <div class="countdown-caption"><i class="fa-regular fa-clock me-2" aria-hidden="true"></i>ДО НАЧАЛА НОВОГОДНЕГО ПРИКЛЮЧЕНИЯ</div>
+        <div id="countdown" class="countdown" aria-live="polite">ЗАГРУЗКА...</div>
+        <div id="countdownNote" class="countdown-note">Старт 31 декабря 2026 года в 23:59 по Екатеринбургу</div>
+      </div>
+
+      <button id="beginButton" class="primary-button" disabled>НАЧАТЬ ИГРУ <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+
+      <div class="menu-features">
+        <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i>16 ЛОКАЦИЙ</span>
+        <span><i class="fa-solid fa-snowflake" aria-hidden="true"></i>ЗИМНИЙ ГОРОД</span>
+        <span><i class="fa-regular fa-gem" aria-hidden="true"></i>АЛМАЗЫ И ЭНЕРГЕТИКИ</span>
+      </div>
+      <div class="landing-foot">СОБИРАЙ · ПРЫГАЙ · ИССЛЕДУЙ</div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const test = new URLSearchParams(location.search).has('test');
+      const target = Date.UTC(2026, 11, 31, 18, 59, 0);
+      const btn = document.querySelector('#beginButton');
+      const clock = document.querySelector('#countdown');
+      const note = document.querySelector('#countdownNote');
+      const panel = document.querySelector('#countdownPanel');
+
+      function tick() {
+        const left = target - Date.now();
+        const open = test || left <= 0;
+        btn.disabled = !open;
+        panel.classList.toggle('test-mode', test);
+
+        if (test) {
+          clock.textContent = 'ТЕСТОВЫЙ РЕЖИМ';
+          note.textContent = 'Ограничение по времени отключено.';
+        } else if (open) {
+          clock.textContent = 'С НОВЫМ 2027 ГОДОМ!';
+          note.textContent = 'Приключение открыто — можно начинать!';
+        } else {
+          const s = Math.floor(left / 1000);
+          const d = Math.floor(s / 86400);
+          const h = Math.floor(s % 86400 / 3600);
+          const m = Math.floor(s % 3600 / 60);
+          const sec = s % 60;
+          clock.textContent = d + ' дн.  ' + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+        }
+      }
+
+      tick();
+      setInterval(tick, 250);
+      btn.addEventListener('click', () => {
+        if (!btn.disabled) location.href = 'intro.html' + (test ? '?test' : '');
+      });
+    })();
+  </script>
+</body>
+</html>
