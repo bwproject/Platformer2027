@@ -41,7 +41,7 @@
     ox.putImageData(image,0,0);processedItems=off;
   };
   const backgroundSheet=new Image();
-  backgroundSheet.src='assets/background/44188B5B-1843-4816-BF07-20251FC8F314.png?v=20261222-15';
+  backgroundSheet.src='assets/background/7680x4320.png?v=20261222-01';
   backgroundSheet.onload=()=>{};
   // Original character sheet is cropped at runtime; no external sprite pack is required.
   const sprite=new Image();
@@ -295,12 +295,16 @@
     const first=Math.max(0,Math.floor(world.camera/sceneWidth));
     const last=Math.min(sceneCount-1,Math.floor((world.camera+W)/sceneWidth));
     const cellW=backgroundSheet.naturalWidth/4,cellH=backgroundSheet.naturalHeight/4;
+    // The new atlas is 7680×4320: each of its 16 cells is exactly 1920×1080.
+    // Draw each cell at 960×540 (exact 2:1 reduction) without stretching or blur.
+    ctx.save();
+    ctx.imageSmoothingEnabled=false;
     for(let i=first;i<=last;i++){
       const [col,row]=sceneCrops[i];
       ctx.drawImage(backgroundSheet,col*cellW,row*cellH,cellW,cellH,
-        i*sceneWidth-world.camera,-72,sceneWidth,H+72);
+        i*sceneWidth-world.camera,0,sceneWidth,H);
     }
-    // A short crossfade softens each border: the next district fades in before the camera reaches it.
+    // Keep the subtle district transition, but use the same undistorted 16:9 framing.
     for(let i=first;i<=Math.min(last,sceneCount-2);i++){
       const transitionStart=(i+1)*sceneWidth-180;
       const amount=Math.max(0,Math.min(1,(world.camera-transitionStart)/180));
@@ -308,8 +312,9 @@
       const [col,row]=sceneCrops[i+1];
       ctx.save();ctx.beginPath();ctx.rect(transitionStart-world.camera,0,180,H);ctx.clip();ctx.globalAlpha=amount;
       ctx.drawImage(backgroundSheet,col*cellW,row*cellH,cellW,cellH,
-        (i+1)*sceneWidth-world.camera-180,-72,sceneWidth,H+72);ctx.restore();
+        (i+1)*sceneWidth-world.camera-180,0,sceneWidth,H);ctx.restore();
     }
+    ctx.restore();
   }
   function drawCharacter(){
     const p=player;ctx.save();ctx.translate(p.x+p.w/2,p.y+p.h);ctx.scale(p.face,1);
