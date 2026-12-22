@@ -160,15 +160,20 @@
     const y=tunnelTop+(tunnelBottom-tunnelTop-canH)/2;
     energyCans.push({x,y,w:canW,h:canH,phase:i*.9,taken:false});
   });
-  // Eight Kinder eggs are placed on the upper climbing route, not on the
-  // ground-level path. Players must jump across several raised ledges to reach them.
+  // Put every Kinder egg directly on the TOPMOST ledge in its district.
+  // Do not use placeOnPlatform here: its nearest-platform fallback can select
+  // a lower overlapping ledge and make the egg reachable from the ground route.
   [0,2,4,6,8,10,12,14].forEach((scene,i)=>{
     const route=upperRoutePatterns[scene%upperRoutePatterns.length];
-    const routeIndex=i%3===0?4:3; // Mostly high ledges, with a few eggs on the topmost ledge.
-    const [offset,,platformW]=route[routeIndex];
-    const targetOffset=offset+platformW/2;
-    const pos=placeOnPlatform(scene,targetOffset,54,78);
-    kinderEggs.push({...pos,w:54,h:78,phase:i*.7,taken:false});
+    const [offset,platformY,platformW]=route[4];
+    const ledgeX=scene*sceneWidth+offset;
+    const ledge=platforms.find(p=>p.x===ledgeX&&p.y===platformY&&p.w===platformW);
+    if(!ledge)throw new Error('Top Kinder ledge missing in scene '+scene);
+    kinderEggs.push({
+      x:ledge.x+(ledge.w-54)/2,
+      y:ledge.y-78,
+      w:54,h:78,phase:i*.7,taken:false
+    });
   });
   const spawn={x:75,y:403};
   let player,collected,gameState='playing',lastTime=0,elapsed=0,best=Number(localStorage.getItem('platformer-best')||0),finishing=false;
@@ -245,12 +250,8 @@
     for(const can of energyCans)if(!can.taken&&overlap(player,{x:can.x-8,y:can.y-8,w:can.w+16,h:can.h+16})){can.taken=true;energyDrinks++;updateHud()}
     for(const egg of kinderEggs){
       if(egg.taken)continue;
-      // Use the player's and collectible's centers with a forgiving pickup radius.
-      // This remains reliable when the egg overlaps a ledge or the ground visually.
-      const px=player.x+player.w/2,py=player.y+player.h/2;
-      const ex=egg.x+egg.w/2,ey=egg.y+egg.h/2;
-      if(Math.abs(px-ex)<player.w/2+egg.w/2+12&&
-         Math.abs(py-ey)<player.h/2+egg.h/2+12){
+      // Require actual rectangle overlap: no generous vertical pickup radius.
+      if(overlap(player,egg)){
         egg.taken=true;
         kinderCollected=Math.min(kinderEggs.length,kinderCollected+1);
         updateHud();
