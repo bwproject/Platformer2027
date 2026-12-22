@@ -100,7 +100,7 @@
     [[x+205,405],[x+690,405]].forEach(([cx,cy],i)=>energyCans.push({x:cx,y:cy,w:30,h:48,phase:scene*.8+i*.9,taken:false}));
   }
   const spawn={x:75,y:403};
-  let player,collected,gameState='playing',lastTime=0,elapsed=0,best=Number(localStorage.getItem('platformer-best')||0);;
+  let player,collected,gameState='playing',lastTime=0,elapsed=0,best=Number(localStorage.getItem('platformer-best')||0),finishing=false;
   const maxHealth=5,health=5,maxMana=100,mana=100;
   let energyDrinks=0;
   bestCount.textContent=best;
@@ -167,7 +167,20 @@
     world.camera=Math.max(0,Math.min(world.width-W,player.x-W*.38));
     updateHud();
     if(player.y>H+80){showScreen('lost');return}
-    if(player.x>world.width-85){if(collected>best){best=collected;localStorage.setItem('platformer-best',best);bestCount.textContent=best}localStorage.setItem('platformer-final-gems',String(collected));localStorage.setItem('platformer-final-cans',String(energyDrinks));location.href='finish.html'+(new URLSearchParams(location.search).has('test')?'?test':'');return}
+    if(!finishing&&player.x+player.w>=world.width-90){
+      finishing=true;
+      gameState='finished';
+      Object.keys(keys).forEach(key=>keys[key]=false);
+      try{
+        if(collected>best){best=collected;localStorage.setItem('platformer-best',String(best))}
+        localStorage.setItem('platformer-final-gems',String(collected));
+        localStorage.setItem('platformer-final-cans',String(energyDrinks));
+      }catch(storageError){console.warn('Не удалось сохранить статистику прохождения:',storageError)}
+      const finishUrl=new URL('finish.html',window.location.href);
+      if(launchTest)finishUrl.searchParams.set('test','');
+      window.location.assign(finishUrl.href);
+      return;
+    }
   }
   function roundedRect(x,y,w,h,r,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
   function drawFallbackBackground(){
