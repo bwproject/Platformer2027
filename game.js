@@ -97,7 +97,8 @@
     [[x+205,405],[x+690,405]].forEach(([cx,cy],i)=>energyCans.push({x:cx,y:cy,w:30,h:48,phase:scene*.8+i*.9,taken:false}));
   }
   const spawn={x:75,y:403};
-  let player,collected,gameState='playing',lastTime=0,elapsed=0,best=Number(localStorage.getItem('platformer-best')||0);\n  const maxHealth=5,health=5,maxMana=100,mana=100;
+  let player,collected,gameState='playing',lastTime=0,elapsed=0,best=Number(localStorage.getItem('platformer-best')||0);;
+  const maxHealth=5,health=5,maxMana=100,mana=100;
   let energyDrinks=0;
   bestCount.textContent=best;
   function reset(){
@@ -119,7 +120,7 @@
   }
   function start(){if(gameState==='lost')reset();gameState='playing';screen.classList.add('hidden')}
   playButton.addEventListener('click',start);
-  document.querySelector('#restartButton').addEventListener('click',()=>{reset();showScreen('menu')});
+  document.querySelector('#restartButton').addEventListener('click',()=>{reset();gameState='playing';screen.classList.add('hidden')});
   document.querySelector('#soundButton').addEventListener('click',e=>{e.currentTarget.textContent=e.currentTarget.textContent==='♫'?'♪':'♫'});
   function keyChange(e,down){
     const k=e.key.toLowerCase(),map={arrowleft:'left',a:'left',arrowright:'right',d:'right',arrowdown:'crouch',s:'crouch',control:'crouch',' ':'jump',w:'jump',arrowup:'jump'};
