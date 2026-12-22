@@ -30,3 +30,10 @@
 
 /* Compact collectible counters on narrow screens */
 @media(max-width:650px){.top-stats{gap:7px}.top-stats span:not(.divider){display:none}.top-stats strong{font-size:12px}.top-stats .divider{height:15px;margin:0 2px}}
+
+/* Personal story dialogs shown before the run and after victory */
+.message-screen{background:linear-gradient(115deg,rgba(5,15,32,.94),rgba(8,27,48,.86) 55%,rgba(5,15,32,.94))}
+.message-screen .screen-card{width:min(620px,90%);padding:clamp(22px,4vw,42px);border:1px solid rgba(217,237,247,.25);border-radius:18px;background:linear-gradient(145deg,rgba(13,31,53,.96),rgba(9,24,43,.94));box-shadow:0 24px 80px #0009}
+.message-screen .screen-card p{max-width:510px;margin:22px auto 26px;white-space:pre-line;font-size:clamp(13px,1.8vw,16px);line-height:1.9;color:#e3edf3}
+.message-screen h1 em{color:#c6f58a}
+@media(max-width:650px){.message-screen .screen-card{width:92%;padding:20px 15px}.message-screen .screen-card p{font-size:12px;line-height:1.7;margin:15px auto 18px}}
