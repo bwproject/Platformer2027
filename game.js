@@ -78,7 +78,7 @@
   }
   // Each district keeps its own ground challenge, while the upper route
   // climbs through the full height of the level instead of crowding the ground.
-  const crouchZones=[],jumpBlocks=[];
+  const crouchZones=[],jumpBlocks=[],challengeNames=['ПРЫЖКИ ЧЕРЕЗ ПРОПАСТИ','ПРОХОД ТОЛЬКО ПРИСЕВ','ПРЫЖКИ ЧЕРЕЗ СУГРОБЫ','ЧЕРЕДОВАНИЕ ПЛАТФОРМ'];
   for(let scene=0;scene<sceneCount;scene++){
     const x=scene*sceneWidth,kind=scene%4;
     if(kind===1)crouchZones.push({x:x+405,w:215});
