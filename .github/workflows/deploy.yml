@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: platformer2027-production-deploy
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -26,7 +26,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y openssh-client sshpass
 
-      - name: Upload game files over SSH
+      - name: Build deployment archive
+        run: |
+          set -Eeuo pipefail
+          tar -czf platformer2027.tar.gz index.html style.css game.js assets
+
+      - name: Replace deployed game completely
         env:
           SSHPASS: ${{ secrets.SERVER_PASSWORD }}
         run: |
@@ -39,12 +44,43 @@ jobs:
 
           export SSHPASS
           SSH_OPTS="-o StrictHostKeyChecking=accept-new -o ConnectTimeout=20"
+          TARGET="/hdd/compose/pelican-wings/volumes/f1972106-319b-4063-a001-3fbd0f10f66c/webroot/projectbw.ru/2027"
+          PARENT="$(dirname "$TARGET")"
+          STAGING="${TARGET}.deploy-new"
+          BACKUP="${TARGET}.deploy-backup"
+          ARCHIVE="/tmp/platformer2027-deploy.tar.gz"
 
-          sshpass -e ssh ${SSH_OPTS} root@ip.projectbw.ru \
-            "mkdir -p '/hdd/compose/pelican-wings/volumes/f1972106-319b-4063-a001-3fbd0f10f66c/webroot/projectbw.ru/2027'"
+          sshpass -e scp ${SSH_OPTS} platformer2027.tar.gz "root@ip.projectbw.ru:${ARCHIVE}"
 
-          tar -czf - index.html style.css game.js assets \
-            | sshpass -e ssh ${SSH_OPTS} root@ip.projectbw.ru \
-              "tar -xzf - -C '/hdd/compose/pelican-wings/volumes/f1972106-319b-4063-a001-3fbd0f10f66c/webroot/projectbw.ru/2027'"
+          sshpass -e ssh ${SSH_OPTS} root@ip.projectbw.ru "bash -s" <<REMOTE
+          set -Eeuo pipefail
+          TARGET='$TARGET'
+          PARENT='$PARENT'
+          STAGING='$STAGING'
+          BACKUP='$BACKUP'
+          ARCHIVE='$ARCHIVE'
+
+          mkdir -p "$PARENT"
+          rm -rf "$STAGING" "$BACKUP"
+          mkdir -p "$STAGING"
+          tar -xzf "$ARCHIVE" -C "$STAGING"
+          rm -f "$ARCHIVE"
+
+          # Replace the complete game directory, including removal of stale files.
+          if [ -e "$TARGET" ]; then
+            mv "$TARGET" "$BACKUP"
+          fi
+
+          if mv "$STAGING" "$TARGET"; then
+            rm -rf "$BACKUP"
+          else
+            if [ -e "$BACKUP" ] && [ ! -e "$TARGET" ]; then
+              mv "$BACKUP" "$TARGET"
+            fi
+            exit 1
+          fi
+
+          echo "Deployment replaced the game directory successfully."
+          REMOTE
 
           echo "Deployment completed successfully."
