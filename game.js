@@ -161,11 +161,13 @@
       gems.push({x:pos.x+16,y:pos.y+16,r:16,phase:scene*.63+i*.7,taken:false});
     });
   }
-  // Exactly three Adrenaline Rush cans and eight Kinder eggs, all resting on platforms.
-  [1,7,13].forEach((scene,i)=>{
-    const pos=placeOnPlatform(scene,250,42,68);
-    energyCans.push({...pos,w:42,h:68,phase:i*.9,taken:false});
+  // One Adrenaline Rush can in each of the four crouch-only passages.
+  // The cans are compact enough to fit below the low tunnel beam and rest on the ground platform.
+  [1,5,9,13].forEach((scene,i)=>{
+    const pos=placeOnPlatform(scene,500,32,34);
+    energyCans.push({...pos,w:32,h:34,phase:i*.9,taken:false});
   });
+  // Eight Kinder eggs, all resting on platform surfaces.
   [0,2,4,6,8,10,12,14].forEach((scene,i)=>{
     const pos=placeOnPlatform(scene,815,54,78);
     kinderEggs.push({...pos,w:54,h:78,phase:i*.7,taken:false});
