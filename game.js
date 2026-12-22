@@ -101,10 +101,12 @@
   }
   const spawn={x:75,y:403};
   let player,collected,gameState='playing',lastTime=0,elapsed=0,best=Number(localStorage.getItem('platformer-best')||0),finishing=false;
-  const maxHealth=6,health=6,maxMana=100,mana=100;
+  const maxHealth=6,maxMana=100,mana=100;
+  let health=maxHealth;
   let energyDrinks=0;
   bestCount.textContent=best;
   function reset(){
+    health=maxHealth;
     player={x:spawn.x,y:spawn.y,w:30,h:52,vx:0,vy:0,onGround:false,face:1,walk:0,animTime:0};
     gems.forEach(g=>g.taken=false);energyCans.forEach(c=>c.taken=false);
     collected=0;energyDrinks=0;world.camera=0;elapsed=0;updateHud();
@@ -182,7 +184,24 @@
       window.location.href=finishUrl.href;
       return;
     }
-    if(player.y>H+80){showScreen('lost');return}
+    if(player.y>H+80){
+      const fallenScene=Math.max(0,Math.min(sceneCount-1,Math.floor(player.x/sceneWidth)));
+      health=Math.max(0,health-1);
+      if(health<=0){
+        // Losing all six hearts restarts the entire adventure from the first district.
+        reset();
+        gameState='playing';
+        screen.classList.add('hidden');
+      }else{
+        // Keep collected items and return to the beginning of the same district.
+        const checkpointX=fallenScene*sceneWidth+75;
+        player={x:checkpointX,y:403,w:30,h:52,vx:0,vy:0,onGround:false,face:1,walk:0,animTime:0};
+        world.camera=Math.max(0,Math.min(world.width-W,checkpointX-W*.38));
+        Object.keys(keys).forEach(key=>keys[key]=false);
+        updateHud();
+      }
+      return;
+    }
   }
   function roundedRect(x,y,w,h,r,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
   function drawFallbackBackground(){
