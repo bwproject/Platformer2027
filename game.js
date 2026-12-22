@@ -287,11 +287,17 @@
         roundedRect(p.x,p.y,p.w,7,4,'#a5cf83');
       }
     });
-    // Visible low snowy roofs mark passages that require crouching.
+    // High-contrast low tunnel: the overhead beam and side supports make the crouch-only passage obvious.
     crouchZones.forEach(z=>{
-      roundedRect(z.x,390,z.w,25,7,'#243b43');
-      roundedRect(z.x,410,z.w,7,3,'#d9f0e7');
-      for(let x=z.x+12;x<z.x+z.w-8;x+=42)roundedRect(x,415,8,40,3,'#7896a0');
+      ctx.save();
+      ctx.fillStyle='rgba(8,24,39,.28)';ctx.fillRect(z.x,415,z.w,40);
+      roundedRect(z.x,374,z.w,42,8,'#243b43');
+      roundedRect(z.x+5,379,z.w-10,7,3,'#d9f0e7');
+      roundedRect(z.x,410,15,45,4,'#7896a0');
+      roundedRect(z.x+z.w-15,410,15,45,4,'#7896a0');
+      ctx.fillStyle='#f4d36a';ctx.font='bold 15px Manrope, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText('ПРИСЕСТЬ',z.x+z.w/2,397);
+      ctx.restore();
     });
     jumpBlocks.forEach(b=>{
       roundedRect(b.x,b.y,b.w,b.h,8,'#e8f4ed');
