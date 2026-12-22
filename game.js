@@ -130,23 +130,46 @@
     }
   }
   const gems=[],energyCans=[],kinderEggs=[];
+  // Add the remaining ledges before placing collectibles so every item can be
+  // attached to the top surface of a real platform.
   for(let scene=0;scene<sceneCount;scene++){
     const x=scene*sceneWidth;
-    // Extra ledges create alternate routes; all collectible coordinates are above
-    // solid ground or a reachable platform, never in the two ground pits.
     platforms.push(
       {x:x+175,y:380,w:115,h:16},
       {x:x+485,y:335,w:150,h:18},
       {x:x+755,y:385,w:125,h:18}
     );
-    [[x+115,410],[x+345,365],[x+555,300],[x+815,350]].forEach(([gx,gy],i)=>
-      gems.push({x:gx,y:gy,r:16,phase:scene*.63+i*.7,taken:false})
-    );
   }
-  // Exactly three Adrenaline Rush cans across the whole adventure; each sits over solid ground.
-  [1,7,13].forEach((scene,i)=>energyCans.push({x:scene*sceneWidth+250,y:405,w:42,h:68,phase:i*.9,taken:false}));
-  // Eight Kinder eggs: placed over safe ground/ledges, away from the pits at x+300 and x+650.
-  [0,2,4,6,8,10,12,14].forEach((scene,i)=>kinderEggs.push({x:scene*sceneWidth+815,y:350,w:54,h:78,phase:i*.7,taken:false}));
+  function placeOnPlatform(scene,targetOffset,itemW,itemH){
+    const targetX=scene*sceneWidth+targetOffset+itemW/2;
+    const candidates=platforms.filter(p=>
+      p.x>=scene*sceneWidth&&p.x+p.w<=(scene+1)*sceneWidth&&
+      p.w>=itemW+8&&targetX>=p.x+itemW/2+4&&targetX<=p.x+p.w-itemW/2-4
+    );
+    // Pick the platform closest to the requested point, then anchor the item
+    // directly above its top edge (including ground platforms).
+    const platform=candidates.sort((a,b)=>
+      Math.abs((a.x+a.w/2)-targetX)-Math.abs((b.x+b.w/2)-targetX)
+    )[0];
+    if(!platform)throw new Error('No supporting platform for collectible in scene '+(scene+1));
+    return {x:Math.max(platform.x+4,Math.min(targetX-itemW/2,platform.x+platform.w-itemW-4)),
+      y:platform.y-itemH};
+  }
+  for(let scene=0;scene<sceneCount;scene++){
+    [115,345,555,815].forEach((offset,i)=>{
+      const pos=placeOnPlatform(scene,offset,32,32);
+      gems.push({x:pos.x+16,y:pos.y+16,r:16,phase:scene*.63+i*.7,taken:false});
+    });
+  }
+  // Exactly three Adrenaline Rush cans and eight Kinder eggs, all resting on platforms.
+  [1,7,13].forEach((scene,i)=>{
+    const pos=placeOnPlatform(scene,250,42,68);
+    energyCans.push({...pos,w:42,h:68,phase:i*.9,taken:false});
+  });
+  [0,2,4,6,8,10,12,14].forEach((scene,i)=>{
+    const pos=placeOnPlatform(scene,815,54,78);
+    kinderEggs.push({...pos,w:54,h:78,phase:i*.7,taken:false});
+  });
   const spawn={x:75,y:403};
   let player,collected,gameState='playing',lastTime=0,elapsed=0,best=Number(localStorage.getItem('platformer-best')||0),finishing=false;
   const maxHealth=6,maxMana=100,mana=100;
