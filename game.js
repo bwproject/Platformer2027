@@ -12,8 +12,31 @@
     {x:1330,y:365,w:170,h:20},{x:1570,y:300,w:155,h:20},{x:1860,y:365,w:160,h:20},{x:2110,y:305,w:170,h:20},{x:2380,y:365,w:130,h:20}
   ];
   const spawn={x:75,y:390};
-  const sprite=new Image();sprite.src='assets/character-sprites.png';
-  const FRAME_W=60,FRAME_H=83;
+  // Original character sheet is cropped at runtime; no external sprite pack is required.
+  const sprite=new Image();
+  sprite.src='assets/A751C689-49E6-4655-AB2D-4C4022B989CD.png';
+  const frames={
+    idle:[[21,57,134,243],[158,57,129,243],[295,57,129,243],[427,57,129,243]],
+    run:[[576,74,152,226],[729,72,139,228],[870,74,135,230],[1009,76,135,226],[1144,76,140,225],[1286,74,143,228]],
+    action:[[32,421,142,199],[186,369,143,227],[339,348,145,180],[498,381,155,221],[716,357,160,200],[903,389,156,230],[1083,440,156,181],[1257,405,146,216]],
+    crouch:[[81,697,187,249],[315,713,172,233]],
+    portrait:[]
+  };
+  let processedSprite=null;
+  sprite.onload=()=>{
+    const off=document.createElement('canvas');off.width=sprite.naturalWidth;off.height=sprite.naturalHeight;
+    const ox=off.getContext('2d',{willReadFrequently:true});ox.drawImage(sprite,0,0);
+    const image=ox.getImageData(0,0,off.width,off.height),d=image.data,w=off.width,h=off.height;
+    // Flood-fill only near-white pixels connected to the image border, preserving the white coat.
+    const seen=new Uint8Array(w*h),stack=[];
+    const isBg=i=>d[i*4]>238&&d[i*4+1]>238&&d[i*4+2]>238;
+    for(let x=0;x<w;x++){stack.push(x);stack.push((h-1)*w+x)}
+    for(let y=0;y<h;y++){stack.push(y*w);stack.push(y*w+w-1)}
+    while(stack.length){const p=stack.pop();if(p<0||p>=w*h||seen[p]||!isBg(p))continue;seen[p]=1;
+      if(p%w)stack.push(p-1);if(p%w<w-1)stack.push(p+1);if(p>=w)stack.push(p-w);if(p<w*(h-1))stack.push(p+w)}
+    for(let i=0;i<seen.length;i++)if(seen[i])d[i*4+3]=0;
+    ox.putImageData(image,0,0);processedSprite=off;
+  };
   let player,gems,collected,gameState='menu',lastTime=0,elapsed=0,best=Number(localStorage.getItem('platformer-best')||0);
   bestCount.textContent=best;
   function reset(){
@@ -72,14 +95,16 @@
   }
   function drawCharacter(){
     const p=player;ctx.save();ctx.translate(p.x+p.w/2,p.y+p.h);ctx.scale(p.face,1);
-    let row=0,frame=0;
-    if(!p.onGround){row=3;frame=p.vy<0?0:3}
-    else if(keys.crouch){row=1;frame=keys.left||keys.right?2:0}
-    else if(Math.abs(p.vx)>1){row=2;frame=Math.floor(p.walk)%4}
-    else{row=0;frame=Math.floor(p.animTime*2)%4}
-    if(sprite.complete&&sprite.naturalWidth){
-      const sw=FRAME_W,sh=FRAME_H;
-      ctx.drawImage(sprite,frame*sw,row*sh,sw,sh,-30,-78,60,78);
+    let list=frames.idle,index=0;
+    if(!p.onGround){list=frames.action;index=p.vy<0?1:5}
+    else if(keys.crouch){list=frames.crouch;index=keys.left||keys.right?1:0}
+    else if(Math.abs(p.vx)>1){list=frames.run;index=Math.floor(p.walk)%list.length}
+    else{list=frames.idle;index=Math.floor(p.animTime*2)%list.length}
+    if(processedSprite){
+      const [sx,sy,sw,sh]=list[index];
+      const scale=Math.min(78/sh,48/sw);
+      const dw=sw*scale,dh=sh*scale;
+      ctx.drawImage(processedSprite,sx,sy,sw,sh,-dw/2,-dh,dw,dh);
     }else{
       ctx.fillStyle='#182a37';ctx.beginPath();ctx.ellipse(0,-2,16,5,0,0,Math.PI*2);ctx.fill();
       roundedRect(-13,-45,26,40,9,'#e9a15f');ctx.fillStyle='#f2c38b';ctx.beginPath();ctx.arc(0,-55,13,0,Math.PI*2);ctx.fill();
