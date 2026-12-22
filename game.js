@@ -87,41 +87,53 @@
     const x=scene*sceneWidth,kind=scene%4;
     if(kind===1){
       crouchZones.push({x:x+405,w:215});
-      // Alternate glass-step route lets the player reach the collectible above the tunnel.
+      // Raised alternate route above the crouch-only tunnel.
       platforms.push(
-        {x:x+635,y:410,w:72,h:16},
-        {x:x+665,y:365,w:76,h:16},
-        {x:x+635,y:320,w:78,h:16}
+        {x:x+635,y:410,w:72,h:16},{x:x+665,y:365,w:76,h:16},
+        {x:x+635,y:320,w:78,h:16},{x:x+760,y:365,w:92,h:16}
       );
     }else if(kind===2){
-      // Snowdrifts are solid raised steps: run into them and jump over.
+      // Snowdrifts require timed jumps; stepping stones offer a higher route.
       jumpBlocks.push(
-        {x:x+430,y:420,w:42,h:35},
-        {x:x+555,y:405,w:48,h:50}
+        {x:x+430,y:420,w:42,h:35},{x:x+555,y:405,w:48,h:50}
+      );
+      platforms.push(
+        {x:x+315,y:405,w:82,h:16},{x:x+445,y:355,w:86,h:16},
+        {x:x+585,y:390,w:82,h:16},{x:x+755,y:350,w:100,h:16}
       );
     }else if(kind===3){
-      // Extra raised stepping stones make this district a short platforming section.
+      // A longer staircase crosses the district with several optional landings.
       platforms.push(
-        {x:x+300,y:410,w:85,h:16},
-        {x:x+410,y:365,w:90,h:16},
-        {x:x+530,y:410,w:90,h:16}
+        {x:x+300,y:410,w:85,h:16},{x:x+410,y:365,w:90,h:16},
+        {x:x+530,y:410,w:90,h:16},{x:x+650,y:365,w:88,h:16},
+        {x:x+770,y:320,w:100,h:16}
+      );
+    }else{
+      // First district of each cycle: a low bridge and a two-step upper route.
+      platforms.push(
+        {x:x+300,y:410,w:82,h:16},{x:x+405,y:365,w:88,h:16},
+        {x:x+555,y:400,w:82,h:16},{x:x+690,y:350,w:96,h:16}
       );
     }
   }
   const gems=[],energyCans=[],kinderEggs=[];
   for(let scene=0;scene<sceneCount;scene++){
     const x=scene*sceneWidth;
-    const localPlatforms=[
-      {x:x+235,y:370,w:145,h:18},{x:x+485,y:335,w:150,h:18},{x:x+735,y:385,w:145,h:18}
-    ];
-    platforms.push(...localPlatforms);
-    [[x+115,410],[x+300,335],[x+555,300],[x+795,350]].forEach(([gx,gy],i)=>gems.push({x:gx,y:gy,r:16,phase:scene*.63+i*.7,taken:false}));
-
+    // Extra ledges create alternate routes; all collectible coordinates are above
+    // solid ground or a reachable platform, never in the two ground pits.
+    platforms.push(
+      {x:x+175,y:380,w:115,h:16},
+      {x:x+485,y:335,w:150,h:18},
+      {x:x+755,y:385,w:125,h:18}
+    );
+    [[x+115,410],[x+345,365],[x+555,300],[x+815,350]].forEach(([gx,gy],i)=>
+      gems.push({x:gx,y:gy,r:16,phase:scene*.63+i*.7,taken:false})
+    );
   }
-  // Exactly three Adrenaline Rush cans across the whole adventure.
+  // Exactly three Adrenaline Rush cans across the whole adventure; each sits over solid ground.
   [1,7,13].forEach((scene,i)=>energyCans.push({x:scene*sceneWidth+250,y:405,w:42,h:68,phase:i*.9,taken:false}));
-  // Eight Kinder eggs: one in every other district.
-  [0,2,4,6,8,10,12,14].forEach((scene,i)=>kinderEggs.push({x:scene*sceneWidth+690,y:390,w:54,h:78,phase:i*.7,taken:false}));
+  // Eight Kinder eggs: placed over safe ground/ledges, away from the pits at x+300 and x+650.
+  [0,2,4,6,8,10,12,14].forEach((scene,i)=>kinderEggs.push({x:scene*sceneWidth+815,y:350,w:54,h:78,phase:i*.7,taken:false}));
   const spawn={x:75,y:403};
   let player,collected,gameState='playing',lastTime=0,elapsed=0,best=Number(localStorage.getItem('platformer-best')||0),finishing=false;
   const maxHealth=6,maxMana=100,mana=100;
