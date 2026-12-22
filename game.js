@@ -313,7 +313,7 @@
         localStorage.setItem('platformer-final-gems',String(collected));
         localStorage.setItem('platformer-final-cans',String(energyDrinks));
         localStorage.setItem('platformer-final-kinder',String(kinderCollected));
-        sessionStorage.setItem('platformer-play-finish-sound','1');
+        sessionStorage.setItem('platformer-play-finish-sound',soundEnabled?'1':'0');
       }catch(storageError){console.warn('Не удалось сохранить статистику прохождения:',storageError)}
       const finishUrl=new URL('./finish.html',window.location.href);
       if(launchTest)finishUrl.searchParams.set('test','');
