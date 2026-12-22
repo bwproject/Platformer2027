@@ -151,17 +151,23 @@
       gems.push({x:pos.x+16,y:pos.y+16,r:16,phase:scene*.63+i*.7,taken:false});
     });
   }
-  // One Adrenaline Rush can sits on the floor INSIDE each crouch passage,
-  // directly beneath its low roof (not on top of the roof platform).
+  // One Adrenaline Rush can sits inside each crouch-only passage,
+  // in the narrow clearance between the tunnel roof and the floor.
   [1,5,9,13].forEach((scene,i)=>{
     const zone=crouchZones.find(z=>Math.floor(z.x/sceneWidth)===scene);
-    const x=zone?zone.x+(zone.w-32)/2:scene*sceneWidth+496;
-    const y=455-34; // floor level 455; the can stands inside the tunnel clearance.
-    energyCans.push({x,y,w:32,h:34,phase:i*.9,taken:false});
+    const canW=32,canH=34,tunnelTop=416,tunnelBottom=455;
+    const x=zone?zone.x+(zone.w-canW)/2:scene*sceneWidth+496;
+    const y=tunnelTop+(tunnelBottom-tunnelTop-canH)/2;
+    energyCans.push({x,y,w:canW,h:canH,phase:i*.9,taken:false});
   });
-  // Eight Kinder eggs, all resting on platform surfaces.
+  // Eight Kinder eggs are placed on the upper climbing route, not on the
+  // ground-level path. Players must jump across several raised ledges to reach them.
   [0,2,4,6,8,10,12,14].forEach((scene,i)=>{
-    const pos=placeOnPlatform(scene,815,54,78);
+    const route=upperRoutePatterns[scene%upperRoutePatterns.length];
+    const routeIndex=i%3===0?4:3; // Mostly high ledges, with a few eggs on the topmost ledge.
+    const [offset,,platformW]=route[routeIndex];
+    const targetOffset=offset+platformW/2;
+    const pos=placeOnPlatform(scene,targetOffset,54,78);
     kinderEggs.push({...pos,w:54,h:78,phase:i*.7,taken:false});
   });
   const spawn={x:75,y:403};
