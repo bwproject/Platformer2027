@@ -122,7 +122,7 @@
 
       <div class="eyebrow">ОДНА БОЛЬШАЯ ЗИМНЯЯ ИСТОРИЯ</div>
       <h1>НОВОГОДНИЕ<br><em>ПРИКЛЮЧЕНИЯ</em></h1>
-      <p class="landing-description">Отправляйся в праздничное путешествие по заснеженному Екатеринбургу! Исследуй 16 уникальных локаций, преодолевай препятствия, собирай алмазы и банки Adrenaline Rush. Впереди — маленькое приключение с большим сюрпризом.</p>
+      <p id="openingMessage" class="landing-description personal-message"></p>
 
       <div id="countdownPanel" class="countdown-panel">
         <div class="countdown-caption"><i class="fa-regular fa-clock me-2" aria-hidden="true"></i>ДО НАЧАЛА НОВОГОДНЕГО ПРИКЛЮЧЕНИЯ</div>
@@ -141,8 +141,10 @@
     </section>
   </main>
 
+  <script src="texts.js?v=20261222-1"></script>
   <script>
     (() => {
+      document.querySelector("#openingMessage").textContent = window.GAME_TEXTS.intro;
       const test = new URLSearchParams(location.search).has('test');
       const target = Date.UTC(2026, 11, 31, 18, 59, 0);
       const btn = document.querySelector('#beginButton');
@@ -175,7 +177,7 @@
       tick();
       setInterval(tick, 250);
       btn.addEventListener('click', () => {
-        if (!btn.disabled) location.href = 'intro.html' + (test ? '?test' : '');
+        if (!btn.disabled) location.href = 'game.html' + (test ? '?test' : '');
       });
     })();
   </script>
