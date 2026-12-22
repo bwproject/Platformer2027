@@ -87,6 +87,12 @@
     const x=scene*sceneWidth,kind=scene%4;
     if(kind===1){
       crouchZones.push({x:x+405,w:215});
+      // Alternate glass-step route lets the player reach the collectible above the tunnel.
+      platforms.push(
+        {x:x+635,y:410,w:72,h:16},
+        {x:x+665,y:365,w:76,h:16},
+        {x:x+635,y:320,w:78,h:16}
+      );
     }else if(kind===2){
       // Snowdrifts are solid raised steps: run into them and jump over.
       jumpBlocks.push(
@@ -232,7 +238,7 @@
     const last=Math.min(sceneCount-1,Math.floor((world.camera+W)/sceneWidth));
     for(let i=first;i<=last;i++){
       const [sx,sy,sw,sh]=sceneCrops[i];
-      ctx.drawImage(backgroundSheet,sx,sy,sw,sh,i*sceneWidth-world.camera,0,sceneWidth,H);
+      ctx.drawImage(backgroundSheet,sx,sy,sw,sh,i*sceneWidth-world.camera,-72,sceneWidth,H+72);
     }
     // A short crossfade softens each border: the next district fades in before the camera reaches it.
     for(let i=first;i<=Math.min(last,sceneCount-2);i++){
@@ -241,7 +247,7 @@
       if(amount<=0)continue;
       const [sx,sy,sw,sh]=sceneCrops[i+1];
       ctx.save();ctx.beginPath();ctx.rect(transitionStart-world.camera,0,180,H);ctx.clip();ctx.globalAlpha=amount;
-      ctx.drawImage(backgroundSheet,sx,sy,sw,sh,(i+1)*sceneWidth-world.camera-180,0,sceneWidth,H);ctx.restore();
+      ctx.drawImage(backgroundSheet,sx,sy,sw,sh,(i+1)*sceneWidth-world.camera-180,-72,sceneWidth,H+72);ctx.restore();
     }
   }
   function drawCharacter(){
@@ -283,8 +289,20 @@
         ctx.fillStyle='rgba(255,255,255,.55)';
         ctx.fillRect(p.x+8,p.y+1,Math.max(0,p.w-16),1);
       }else{
-        roundedRect(p.x,p.y,p.w,p.h,7,'#243b43');
-        roundedRect(p.x,p.y,p.w,7,4,'#a5cf83');
+        // Elevated platforms are translucent reinforced glass; ground stays solid and opaque.
+        ctx.save();
+        ctx.shadowColor='rgba(120,220,255,.32)';ctx.shadowBlur=10;
+        const glass=ctx.createLinearGradient(p.x,p.y,p.x,p.y+p.h);
+        glass.addColorStop(0,'rgba(188,235,247,.46)');
+        glass.addColorStop(.55,'rgba(91,165,190,.25)');
+        glass.addColorStop(1,'rgba(28,74,101,.38)');
+        roundedRect(p.x,p.y,p.w,p.h,7,glass);
+        ctx.lineWidth=2;ctx.strokeStyle='rgba(220,250,255,.88)';
+        ctx.beginPath();ctx.roundRect(p.x+1,p.y+1,p.w-2,p.h-2,6);ctx.stroke();
+        ctx.fillStyle='rgba(244,255,255,.9)';ctx.fillRect(p.x+8,p.y+2,Math.max(0,p.w-16),2);
+        ctx.strokeStyle='rgba(125,215,240,.55)';ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(p.x+10,p.y+p.h-3);ctx.lineTo(p.x+p.w-10,p.y+p.h-3);ctx.stroke();
+        ctx.restore();
       }
     });
     // High-contrast low tunnel: the overhead beam and side supports make the crouch-only passage obvious.
