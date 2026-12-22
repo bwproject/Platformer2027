@@ -21,6 +21,10 @@
     [4,540,403,186],[416,540,403,186],[828,540,403,186],[1240,540,402,186],
     [4,736,403,187],[416,736,403,187],[828,736,403,187],[1240,736,402,187]
   ];
+  // Pixel-art HUD atlas: the empty frames and the filled hearts/mana are parts of one image.
+  const hudSheet=new Image();
+  hudSheet.src='assets/706212CB-24BC-4529-9C8A-8B10363C7677.png';
+  const HUD={x:14,y:12,w:520};
   const backgroundSheet=new Image();
   backgroundSheet.src='assets/72741406-5E68-4496-9AEF-55601BA96E8B.png';
   backgroundSheet.onload=()=>{};
@@ -88,7 +92,7 @@
     [[x+115,410],[x+300,335],[x+555,300],[x+795,350]].forEach(([gx,gy],i)=>gems.push({x:gx,y:gy,r:10,phase:scene*.63+i*.7,taken:false}));
   }
   const spawn={x:75,y:403};
-  let player,collected,gameState='menu',lastTime=0,elapsed=0,best=Number(localStorage.getItem('platformer-best')||0);
+  let player,collected,gameState='menu',lastTime=0,elapsed=0,best=Number(localStorage.getItem('platformer-best')||0);\n  const maxHealth=5,health=5,maxMana=100,mana=100,energyDrinks=0;
   bestCount.textContent=best;
   function reset(){
     player={x:spawn.x,y:spawn.y,w:30,h:52,vx:0,vy:0,onGround:false,face:1,walk:0,animTime:0};
