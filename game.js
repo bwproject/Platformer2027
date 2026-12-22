@@ -13,16 +13,16 @@
     'АКАДЕМИЧЕСКИЙ · ДЕЛОВОЙ КВАРТАЛ','КУПОЛ НАУКИ','ТЕАТРАЛЬНАЯ ПЛОЩАДЬ','НАБЕРЕЖНАЯ',
     'АКАДЕМИЧЕСКИЙ · ПАРК','АКАДЕМИЧЕСКИЙ · ЖИЛОЙ КВАРТАЛ','АКАДЕМИЧЕСКИЙ · ТОРГОВЫЙ КВАРТАЛ','НОВЫЕ ВЫСОТКИ'
   ];
-  // The source is a 4x4 contact sheet. Each crop removes its colored guide frame.
-  // Unequal source panel heights are normalized to the same 960x540 world segment.
+  // Updated 4x4 New Year city sheet. Crop borders are excluded;
+  // every district is drawn into an identical 960x540 world segment.
   const sceneCrops=[
-    [13,13,364,288],[395,13,364,288],[776,13,364,288],[1159,13,364,288],
-    [13,318,364,254],[395,318,364,254],[776,318,364,254],[1159,318,364,254],
-    [13,589,364,206],[395,589,364,206],[776,589,364,206],[1159,589,364,206],
-    [13,813,364,197],[395,813,364,197],[776,813,364,197],[1159,813,364,197]
+    [4,4,403,284],[416,4,403,284],[828,4,403,284],[1240,4,402,284],
+    [4,297,403,235],[416,297,403,235],[828,297,403,235],[1240,297,402,235],
+    [4,540,403,186],[416,540,403,186],[828,540,403,186],[1240,540,402,186],
+    [4,736,403,187],[416,736,403,187],[828,736,403,187],[1240,736,402,187]
   ];
   const backgroundSheet=new Image();
-  backgroundSheet.src='assets/3C8B7723-3937-4EBE-A581-2F8594B32B06.png';
+  backgroundSheet.src='assets/72741406-5E68-4496-9AEF-55601BA96E8B.png';
   backgroundSheet.onload=()=>{};
   // Original character sheet is cropped at runtime; no external sprite pack is required.
   const sprite=new Image();
