@@ -2,6 +2,27 @@
   const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');
   const screen=document.querySelector('#screen'),playButton=document.querySelector('#playButton');
   const title=document.querySelector('#screenTitle'),screenText=document.querySelector('#screenText');
+  const countdown=document.querySelector('#countdown'),countdownNote=document.querySelector('#countdownNote'),countdownPanel=document.querySelector('#countdownPanel');
+  const testMode=new URLSearchParams(window.location.search).has('test');
+  // 31 Dec 2026, 23:59 in Yekaterinburg (UTC+5) = 18:59 UTC.
+  const launchAt=Date.UTC(2026,11,31,18,59,0);
+  let lastCountdownSecond=-1;
+  function updateLaunchGate(){
+    const remaining=launchAt-Date.now(),unlocked=testMode||remaining<=0;
+    if(gameState==='menu'){
+      playButton.disabled=!unlocked;
+      playButton.setAttribute('aria-disabled',String(!unlocked));
+      if(countdownPanel)countdownPanel.classList.toggle('test-mode',testMode);
+      if(testMode){if(countdown)countdown.textContent='ТЕСТОВЫЙ РЕЖИМ';if(countdownNote)countdownNote.textContent='Ограничение по времени отключено для этой ссылки.';}
+      else if(unlocked){if(countdown)countdown.textContent='С НОВЫМ 2027 ГОДОМ!';if(countdownNote)countdownNote.textContent='Приключение открыто — нажимай кнопку и начинай игру!';}
+      else {
+        const total=Math.floor(remaining/1000),days=Math.floor(total/86400),hours=Math.floor(total%86400/3600),minutes=Math.floor(total%3600/60),seconds=total%60;
+        if(total!==lastCountdownSecond&&countdown){countdown.textContent=`${days} дн.  ${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;lastCountdownSecond=total;}
+      }
+    }
+  }
+  updateLaunchGate();
+  window.setInterval(updateLaunchGate,250);
   const coinCount=document.querySelector('#coinCount'),bestCount=document.querySelector('#bestCount');
   const energyCount=document.querySelector('#energyCount');
   const progressFill=document.querySelector('#progressFill'),levelName=document.querySelector('#levelName');
@@ -116,13 +137,14 @@
     gameState=mode;screen.classList.remove('hidden');screen.classList.toggle('menu-screen',mode==='menu'||mode==='intro');
     screen.classList.toggle('message-screen',mode==='intro'||mode==='won');
     if(mode==='menu'){title.innerHTML='НОВОГОДНИЕ<br><em>ПРИКЛЮЧЕНИЯ</em>';screenText.textContent='Отправляйся в праздничное путешествие по заснеженному Екатеринбургу. Исследуй 16 локаций, собирай алмазы и банки энергетика!';playButton.innerHTML='НАЧАТЬ НОВОГОДНЕЕ ПРИКЛЮЧЕНИЕ <span>→</span>'}
+    if(mode==='menu')updateLaunchGate();
     if(mode==='intro'){title.innerHTML='ДЛЯ ТЕБЯ,<br><em>ЛИЗА ❤️</em>';screenText.textContent='Дорогая моя любимая Елизавета!\n\nЧтобы узнать, куда я спрятал твой новогодний подарок, тебе нужно пройти эту простую 2D-игру, которую я навайбкодил за пару часов.\n\nЛюблю тебя, Лизка ❤️';playButton.innerHTML='ОТКРЫТЬ ПРИКЛЮЧЕНИЕ <span>→</span>'}
     if(mode==='won'){title.innerHTML='ТЫ<br><em>СПРАВИЛАСЬ! ❤️</em>';screenText.textContent='Ты молодец и справилась! Надеюсь, этот 2027 год будет таким же простым и лёгким, как эта мини-игра.\n\nТвой подарок спрятан (вставить где) — беги за ним быстрее, как Неон из Valorant! 😉\n\nЛюблю тебя, спасибо, что ты со мной ❤️\n\nСобрано: '+collected+' / '+gems.length+' алмазов и '+energyDrinks+' / '+energyCans.length+' банок энергетика.';playButton.innerHTML='ПРОЙТИ ЕЩЁ РАЗ <span>↻</span>'}
     if(mode==='lost'){title.innerHTML='УПС!<br><em>ТЫ УПАЛА</em>';screenText.textContent='Не удалось перепрыгнуть пропасть. Попробуй пройти маршрут заново — все алмазы и энергетики вернутся на свои места.';playButton.innerHTML='НАЧАТЬ ЗАНОВО <span>↻</span>'}
     if(mode==='paused'){title.innerHTML='ПАУЗА';screenText.textContent='Передохни немного — путешествие подождёт.';playButton.innerHTML='ПРОДОЛЖИТЬ <span>→</span>'}
   }
   function start(){
-    if(gameState==='menu'){showScreen('intro');return}
+    if(gameState==='menu'){updateLaunchGate();if(playButton.disabled)return;showScreen('intro');return}
     if(gameState==='intro'||gameState==='won'||gameState==='lost')reset();
     gameState='playing';screen.classList.add('hidden');screen.classList.remove('message-screen');
   }
