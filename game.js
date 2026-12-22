@@ -71,8 +71,8 @@
     levelName.textContent='ЛОКАЦИЯ '+String(scene+1).padStart(2,'0')+' · '+sceneNames[scene];
   }
   function showScreen(mode){
-    gameState=mode;screen.classList.remove('hidden');
-    if(mode==='menu'){title.innerHTML='ЗИМНЕЕ<br><em>ПРИКЛЮЧЕНИЕ</em>';screenText.textContent='Пройди весь город, исследуй 16 районов и собери светящиеся кристаллы.';playButton.innerHTML='НАЧАТЬ ПУТЕШЕСТВИЕ <span>→</span>'}
+    gameState=mode;screen.classList.remove('hidden');screen.classList.toggle('menu-screen',mode==='menu');
+    if(mode==='menu'){title.innerHTML='НОВОГОДНИЕ<br><em>ПРИКЛЮЧЕНИЯ</em>';screenText.textContent='Отправляйся в праздничное путешествие по заснеженному Екатеринбургу. Исследуй 16 локаций и собирай волшебные кристаллы!';playButton.innerHTML='НАЧАТЬ НОВОГОДНЕЕ ПРИКЛЮЧЕНИЕ <span>→</span>'}
     if(mode==='won'){title.innerHTML='ГОРОД<br><em>ПРОЙДЕН!</em>';screenText.textContent='Ты преодолел все 16 локаций и собрал '+collected+' из '+gems.length+' кристаллов. Отличная работа!';playButton.innerHTML='ПРОЙТИ ЕЩЁ РАЗ <span>↻</span>'}
     if(mode==='paused'){title.innerHTML='ПАУЗА';screenText.textContent='Передохни немного — путешествие подождёт.';playButton.innerHTML='ПРОДОЛЖИТЬ <span>→</span>'}
   }
