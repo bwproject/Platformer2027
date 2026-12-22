@@ -26,12 +26,17 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y openssh-client sshpass
 
-      - name: Build deployment archive
+      - name: Build and verify deployment archive
         run: |
           set -Eeuo pipefail
+          test -f index.html
+          test -f style.css
+          test -f game.js
+          test -d assets
           tar -czf platformer2027.tar.gz index.html style.css game.js assets
+          tar -tzf platformer2027.tar.gz
 
-      - name: Replace deployed game completely
+      - name: Delete old game directory and upload fresh version
         env:
           SSHPASS: ${{ secrets.SERVER_PASSWORD }}
         run: |
@@ -42,45 +47,36 @@ jobs:
             exit 1
           fi
 
-          export SSHPASS
           SSH_OPTS="-o StrictHostKeyChecking=accept-new -o ConnectTimeout=20"
           TARGET="/hdd/compose/pelican-wings/volumes/f1972106-319b-4063-a001-3fbd0f10f66c/webroot/projectbw.ru/2027"
-          PARENT="$(dirname "$TARGET")"
-          STAGING="${TARGET}.deploy-new"
-          BACKUP="${TARGET}.deploy-backup"
           ARCHIVE="/tmp/platformer2027-deploy.tar.gz"
 
+          # Upload and validate the archive BEFORE touching the live directory.
           sshpass -e scp ${SSH_OPTS} platformer2027.tar.gz "root@ip.projectbw.ru:${ARCHIVE}"
 
           sshpass -e ssh ${SSH_OPTS} root@ip.projectbw.ru "bash -s" <<REMOTE
           set -Eeuo pipefail
           TARGET='$TARGET'
-          PARENT='$PARENT'
-          STAGING='$STAGING'
-          BACKUP='$BACKUP'
           ARCHIVE='$ARCHIVE'
 
-          mkdir -p "$PARENT"
-          rm -rf "$STAGING" "$BACKUP"
-          mkdir -p "$STAGING"
-          tar -xzf "$ARCHIVE" -C "$STAGING"
+          test -s "$ARCHIVE"
+          tar -tzf "$ARCHIVE" >/dev/null
+
+          # Remove the entire previous deployment, including obsolete files.
+          rm -rf -- "$TARGET"
+          mkdir -p "$TARGET"
+
+          # Extract the newly uploaded version into the clean directory.
+          tar -xzf "$ARCHIVE" -C "$TARGET"
           rm -f "$ARCHIVE"
 
-          # Replace the complete game directory, including removal of stale files.
-          if [ -e "$TARGET" ]; then
-            mv "$TARGET" "$BACKUP"
-          fi
+          # Fail the Action unless the essential files are present.
+          test -s "$TARGET/index.html"
+          test -s "$TARGET/style.css"
+          test -s "$TARGET/game.js"
+          test -d "$TARGET/assets"
 
-          if mv "$STAGING" "$TARGET"; then
-            rm -rf "$BACKUP"
-          else
-            if [ -e "$BACKUP" ] && [ ! -e "$TARGET" ]; then
-              mv "$BACKUP" "$TARGET"
-            fi
-            exit 1
-          fi
-
-          echo "Deployment replaced the game directory successfully."
+          echo "Fresh deployment installed at $TARGET"
           REMOTE
 
           echo "Deployment completed successfully."
