@@ -47,7 +47,16 @@
     for(let i=0;i<seen.length;i++)if(seen[i])d[i*4+3]=0;
     ox.putImageData(image,0,0);processedSprite=off;
   };
-  const platforms=[{x:0,y:455,w:world.width,h:100,ground:true}];
+  // Snow-covered running path: each district has two deliberate gaps to jump over.
+  const platforms=[];
+  for(let scene=0;scene<sceneCount;scene++){
+    const x=scene*sceneWidth;
+    platforms.push(
+      {x,y:455,w:300,h:100,ground:true},
+      {x:x+390,y:455,w:260,h:100,ground:true},
+      {x:x+740,y:455,w:220,h:100,ground:true}
+    );
+  }
   const gems=[];
   for(let scene=0;scene<sceneCount;scene++){
     const x=scene*sceneWidth;
@@ -73,10 +82,10 @@
   function showScreen(mode){
     gameState=mode;screen.classList.remove('hidden');screen.classList.toggle('menu-screen',mode==='menu');
     if(mode==='menu'){title.innerHTML='НОВОГОДНИЕ<br><em>ПРИКЛЮЧЕНИЯ</em>';screenText.textContent='Отправляйся в праздничное путешествие по заснеженному Екатеринбургу. Исследуй 16 локаций и собирай волшебные кристаллы!';playButton.innerHTML='НАЧАТЬ НОВОГОДНЕЕ ПРИКЛЮЧЕНИЕ <span>→</span>'}
-    if(mode==='won'){title.innerHTML='ГОРОД<br><em>ПРОЙДЕН!</em>';screenText.textContent='Ты преодолел все 16 локаций и собрал '+collected+' из '+gems.length+' кристаллов. Отличная работа!';playButton.innerHTML='ПРОЙТИ ЕЩЁ РАЗ <span>↻</span>'}
+    if(mode==='won'){title.innerHTML='ГОРОД<br><em>ПРОЙДЕН!</em>';screenText.textContent='Ты преодолел все 16 локаций и собрал '+collected+' из '+gems.length+' кристаллов. Отличная работа!';playButton.innerHTML='ПРОЙТИ ЕЩЁ РАЗ <span>↻</span>'}\n    if(mode==='lost'){title.innerHTML='УПС!<br><em>ТЫ УПАЛ</em>';screenText.textContent='Не удалось перепрыгнуть пропасть. Попробуй пройти маршрут заново — все кристаллы вернутся на свои места.';playButton.innerHTML='НАЧАТЬ ЗАНОВО <span>↻</span>'}
     if(mode==='paused'){title.innerHTML='ПАУЗА';screenText.textContent='Передохни немного — путешествие подождёт.';playButton.innerHTML='ПРОДОЛЖИТЬ <span>→</span>'}
   }
-  function start(){if(gameState==='won'||gameState==='menu')reset();gameState='playing';screen.classList.add('hidden')}
+  function start(){if(gameState==='won'||gameState==='lost'||gameState==='menu')reset();gameState='playing';screen.classList.add('hidden')}
   playButton.addEventListener('click',start);
   document.querySelector('#restartButton').addEventListener('click',()=>{reset();showScreen('menu')});
   document.querySelector('#soundButton').addEventListener('click',e=>{e.currentTarget.textContent=e.currentTarget.textContent==='♫'?'♪':'♫'});
@@ -108,7 +117,7 @@
     for(const gem of gems)if(!gem.taken&&overlap(player,{x:gem.x-gem.r,y:gem.y-gem.r,w:gem.r*2,h:gem.r*2})){gem.taken=true;collected++;updateHud()}
     world.camera=Math.max(0,Math.min(world.width-W,player.x-W*.38));
     updateHud();
-    if(player.y>H+300){player.x=Math.max(0,player.x-180);player.y=spawn.y;player.vx=player.vy=0}
+    if(player.y>H+80){showScreen('lost');return}
     if(player.x>world.width-85){if(collected>best){best=collected;localStorage.setItem('platformer-best',best);bestCount.textContent=best}showScreen('won')}
   }
   function roundedRect(x,y,w,h,r,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
