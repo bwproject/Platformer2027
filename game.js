@@ -76,58 +76,30 @@
       {x:x+740,y:455,w:220,h:100,ground:true}
     );
   }
-  // Each district introduces a different movement challenge.
-  const crouchZones=[],jumpBlocks=[],challengeNames=['ПРЫЖКИ ЧЕРЕЗ ПРОПАСТИ','ПРОХОД ТОЛЬКО ПРИСЕВ','ПРЫЖКИ ЧЕРЕЗ СУГРОБЫ','ЧЕРЕДОВАНИЕ ПЛАТФОРМ'];
+  // Each district keeps its own ground challenge, while the upper route
+  // climbs through the full height of the level instead of crowding the ground.
+  const crouchZones=[],jumpBlocks=[];
   for(let scene=0;scene<sceneCount;scene++){
     const x=scene*sceneWidth,kind=scene%4;
-    if(kind===1){
-      crouchZones.push({x:x+405,w:215});
-      // Raised alternate route above the crouch-only tunnel.
-      platforms.push(
-        {x:x+635,y:410,w:72,h:16},{x:x+665,y:365,w:76,h:16},
-        {x:x+635,y:320,w:78,h:16},{x:x+760,y:365,w:92,h:16}
-      );
-    }else if(kind===2){
-      // Snowdrifts require timed jumps; stepping stones offer a higher route.
-      jumpBlocks.push(
-        {x:x+430,y:420,w:42,h:35},{x:x+555,y:405,w:48,h:50}
-      );
-      platforms.push(
-        {x:x+315,y:405,w:82,h:16},{x:x+445,y:355,w:86,h:16},
-        {x:x+585,y:390,w:82,h:16},{x:x+755,y:350,w:100,h:16}
-      );
-    }else if(kind===3){
-      // A longer staircase crosses the district with several optional landings.
-      platforms.push(
-        {x:x+300,y:410,w:85,h:16},{x:x+410,y:365,w:90,h:16},
-        {x:x+530,y:410,w:90,h:16},{x:x+650,y:365,w:88,h:16},
-        {x:x+770,y:320,w:100,h:16}
-      );
-    }else{
-      // First district of each cycle: a low bridge and a two-step upper route.
-      platforms.push(
-        {x:x+300,y:410,w:82,h:16},{x:x+405,y:365,w:88,h:16},
-        {x:x+555,y:400,w:82,h:16},{x:x+690,y:350,w:96,h:16}
-      );
-    }
+    if(kind===1)crouchZones.push({x:x+405,w:215});
+    if(kind===2)jumpBlocks.push(
+      {x:x+430,y:420,w:42,h:35},{x:x+555,y:405,w:48,h:50}
+    );
   }
-  // Optional upper routes: connected stepping-stone chains with changing height and rhythm.
-  // The gaps stay within a normal jump's reach, while the ground route remains playable.
+  // Platforms are deliberately spread from y=390 up to y=95.
+  // Consecutive ledges have jumpable height differences and enough horizontal room.
   const upperRoutePatterns=[
-    [[300,405,86],[405,360,92],[520,315,88],[630,355,92],[745,400,92],[855,350,88]],
-    [[285,385,96],[395,330,86],[505,375,104],[630,320,92],[750,365,90],[860,405,82]],
-    [[310,410,90],[420,365,82],[520,325,100],[650,345,82],[745,300,100],[865,355,80]],
-    [[285,400,90],[390,350,100],[510,395,86],[615,345,96],[735,390,90],[845,330,100]]
+    [[250,390,94],[380,315,92],[510,240,94],[645,165,92],[790,95,110]],
+    [[220,375,100],[355,300,92],[490,225,96],[630,150,92],[780,90,112]],
+    [[260,390,96],[400,320,92],[535,245,94],[675,170,96],[820,100,100]],
+    [[210,380,100],[350,305,96],[485,230,92],[625,155,100],[770,95,110]]
   ];
   for(let scene=0;scene<sceneCount;scene++){
     const x=scene*sceneWidth,route=upperRoutePatterns[scene%upperRoutePatterns.length];
     route.forEach(([offset,y,w])=>platforms.push({x:x+offset,y,w,h:16}));
-    // A small high landing creates a choice: stay on the main ledges or climb for a shortcut.
-    if(scene%2===0){
-      platforms.push({x:x+455,y:270,w:76,h:14},{x:x+555,y:285,w:82,h:14});
-    }else{
-      platforms.push({x:x+365,y:285,w:78,h:14},{x:x+465,y:300,w:84,h:14});
-    }
+    // A separate high landing gives each district a small optional detour near the top.
+    const topOffset=scene%2===0?590:555;
+    platforms.push({x:x+topOffset,y:75+(scene%3)*12,w:104,h:16});
   }
   const gems=[],energyCans=[],kinderEggs=[];
   // Add the remaining ledges before placing collectibles so every item can be
