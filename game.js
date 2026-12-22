@@ -142,8 +142,8 @@
     // Snowdrifts block ground movement but can be cleared with a jump.
     for(const b of jumpBlocks){
       if(overlap(player,b)){
-        if(oldY+player.h<=b.y+8&&player.vy>=0){player.y=b.y-player.h;player.vy=0;player.onGround=true}
-        else if(oldY>=b.y+b.h-6&&player.vy<0){player.y=b.y+b.h;player.vy=0}
+        if(player.vy<0)continue;
+        if(oldY+player.h<=b.y+10){player.y=b.y-player.h;player.vy=0;player.onGround=true}
         else if(player.x+player.w/2<b.x+b.w/2)player.x=b.x-player.w;
         else player.x=b.x+b.w;
       }
