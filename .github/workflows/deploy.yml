@@ -30,10 +30,13 @@ jobs:
         run: |
           set -Eeuo pipefail
           test -f index.html
+          test -f intro.html
+          test -f game.html
+          test -f finish.html
           test -f style.css
           test -f game.js
           test -d assets
-          tar -czf platformer2027.tar.gz index.html style.css game.js assets
+          tar -czf platformer2027.tar.gz index.html intro.html game.html finish.html style.css game.js assets
           tar -tzf platformer2027.tar.gz
           sha256sum index.html | cut -d ' ' -f 1 > index.html.sha256
 
@@ -83,6 +86,9 @@ jobs:
 
           LIVE_INDEX_SHA="$(sha256sum "$TARGET/index.html" | cut -d ' ' -f 1)"
           test "$LIVE_INDEX_SHA" = "$EXPECTED_INDEX_SHA"
+          test -s "$TARGET/intro.html"
+          test -s "$TARGET/game.html"
+          test -s "$TARGET/finish.html"
           test -s "$TARGET/style.css"
           test -s "$TARGET/game.js"
           test -d "$TARGET/assets"
