@@ -363,7 +363,7 @@
     ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.font='bold '+Math.max(10,15*scale/.24)+'px Manrope, sans-serif';
     ctx.fillStyle='#fff0fb';ctx.shadowColor='#ff3b9d';ctx.shadowBlur=7;
-    const countY=dy+(414-panelSourceY+282)*scale;
+    const countY=dy+(282+(414-288))*scale;
     ctx.fillText(String(energyDrinks),dx+(492-panelSourceX)*scale,countY);
     ctx.fillText(String(collected),dx+(935-panelSourceX)*scale,countY);
     ctx.restore();
