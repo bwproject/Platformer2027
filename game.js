@@ -17,14 +17,8 @@
     'АКАДЕМИЧЕСКИЙ · ДЕЛОВОЙ КВАРТАЛ','КУПОЛ НАУКИ','ТЕАТРАЛЬНАЯ ПЛОЩАДЬ','НАБЕРЕЖНАЯ',
     'АКАДЕМИЧЕСКИЙ · ПАРК','АКАДЕМИЧЕСКИЙ · ЖИЛОЙ КВАРТАЛ','АКАДЕМИЧЕСКИЙ · ТОРГОВЫЙ КВАРТАЛ','НОВЫЕ ВЫСОТКИ'
   ];
-  // Updated 4x4 New Year city sheet. Crop borders are excluded;
-  // every district is drawn into an identical 960x540 world segment.
-  const sceneCrops=[
-    [4,4,403,284],[416,4,403,284],[828,4,403,284],[1240,4,402,284],
-    [4,297,403,235],[416,297,403,235],[828,297,403,235],[1240,297,402,235],
-    [4,540,403,186],[416,540,403,186],[828,540,403,186],[1240,540,402,186],
-    [4,736,403,187],[416,736,403,187],[828,736,403,187],[1240,736,402,187]
-  ];
+  // New background atlas: 4 columns × 4 rows; all 16 frames are equal-sized.
+  const sceneCrops=Array.from({length:sceneCount},(_,i)=>[i%4,Math.floor(i/4)]);
   // Pixel-art HUD atlas: the empty frames and the filled hearts/mana are parts of one image.
   const hudSheet=new Image();
   hudSheet.src='assets/hud/BF607DAB-70C1-47C1-BDE0-94C08EA2AEBD.png';
@@ -46,7 +40,7 @@
     ox.putImageData(image,0,0);processedItems=off;
   };
   const backgroundSheet=new Image();
-  backgroundSheet.src='assets/72741406-5E68-4496-9AEF-55601BA96E8B.png?v=20261222-3';
+  backgroundSheet.src='assets/background/44188B5B-1843-4816-BF07-20251FC8F314.png?v=20261222-15';
   backgroundSheet.onload=()=>{};
   // Original character sheet is cropped at runtime; no external sprite pack is required.
   const sprite=new Image();
@@ -249,18 +243,21 @@
     if(!backgroundSheet.complete||!backgroundSheet.naturalWidth){drawFallbackBackground();return}
     const first=Math.max(0,Math.floor(world.camera/sceneWidth));
     const last=Math.min(sceneCount-1,Math.floor((world.camera+W)/sceneWidth));
+    const cellW=backgroundSheet.naturalWidth/4,cellH=backgroundSheet.naturalHeight/4;
     for(let i=first;i<=last;i++){
-      const [sx,sy,sw,sh]=sceneCrops[i];
-      ctx.drawImage(backgroundSheet,sx,sy,sw,sh,i*sceneWidth-world.camera,-72,sceneWidth,H+72);
+      const [col,row]=sceneCrops[i];
+      ctx.drawImage(backgroundSheet,col*cellW,row*cellH,cellW,cellH,
+        i*sceneWidth-world.camera,-72,sceneWidth,H+72);
     }
     // A short crossfade softens each border: the next district fades in before the camera reaches it.
     for(let i=first;i<=Math.min(last,sceneCount-2);i++){
       const transitionStart=(i+1)*sceneWidth-180;
       const amount=Math.max(0,Math.min(1,(world.camera-transitionStart)/180));
       if(amount<=0)continue;
-      const [sx,sy,sw,sh]=sceneCrops[i+1];
+      const [col,row]=sceneCrops[i+1];
       ctx.save();ctx.beginPath();ctx.rect(transitionStart-world.camera,0,180,H);ctx.clip();ctx.globalAlpha=amount;
-      ctx.drawImage(backgroundSheet,sx,sy,sw,sh,(i+1)*sceneWidth-world.camera-180,-72,sceneWidth,H+72);ctx.restore();
+      ctx.drawImage(backgroundSheet,col*cellW,row*cellH,cellW,cellH,
+        (i+1)*sceneWidth-world.camera-180,-72,sceneWidth,H+72);ctx.restore();
     }
   }
   function drawCharacter(){
