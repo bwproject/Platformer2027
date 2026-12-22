@@ -111,6 +111,24 @@
       );
     }
   }
+  // Optional upper routes: connected stepping-stone chains with changing height and rhythm.
+  // The gaps stay within a normal jump's reach, while the ground route remains playable.
+  const upperRoutePatterns=[
+    [[300,405,86],[405,360,92],[520,315,88],[630,355,92],[745,400,92],[855,350,88]],
+    [[285,385,96],[395,330,86],[505,375,104],[630,320,92],[750,365,90],[860,405,82]],
+    [[310,410,90],[420,365,82],[520,325,100],[650,345,82],[745,300,100],[865,355,80]],
+    [[285,400,90],[390,350,100],[510,395,86],[615,345,96],[735,390,90],[845,330,100]]
+  ];
+  for(let scene=0;scene<sceneCount;scene++){
+    const x=scene*sceneWidth,route=upperRoutePatterns[scene%upperRoutePatterns.length];
+    route.forEach(([offset,y,w])=>platforms.push({x:x+offset,y,w,h:16}));
+    // A small high landing creates a choice: stay on the main ledges or climb for a shortcut.
+    if(scene%2===0){
+      platforms.push({x:x+455,y:270,w:76,h:14},{x:x+555,y:285,w:82,h:14});
+    }else{
+      platforms.push({x:x+365,y:285,w:78,h:14},{x:x+465,y:300,w:84,h:14});
+    }
+  }
   const gems=[],energyCans=[],kinderEggs=[];
   for(let scene=0;scene<sceneCount;scene++){
     const x=scene*sceneWidth;
