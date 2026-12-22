@@ -1,4 +1,7 @@
 (() => {
+  const launchTest=new URLSearchParams(window.location.search).has('test');
+  const launchDeadline=Date.UTC(2026,11,31,18,59,0);
+  if(!launchTest&&Date.now()<launchDeadline){window.location.replace('index.html');return;}
   const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');
   const screen=document.querySelector('#screen'),playButton=document.querySelector('#playButton');
   const title=document.querySelector('#screenTitle'),screenText=document.querySelector('#screenText');
