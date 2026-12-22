@@ -3,6 +3,12 @@
   const launchDeadline=Date.UTC(2026,11,31,18,59,0);
   if(!launchTest&&Date.now()<launchDeadline){window.location.replace('index.html');return;}
   const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');
+  // Render into a true 1920×1080 backing buffer while retaining the existing
+  // 960×540 gameplay coordinate system at an exact 2× pixel scale.
+  const RENDER_SCALE=2;
+  canvas.width=1920;
+  canvas.height=1080;
+  ctx.scale(RENDER_SCALE,RENDER_SCALE);
   const screen=document.querySelector('#screen'),playButton=document.querySelector('#playButton');
   const title=document.querySelector('#screenTitle'),screenText=document.querySelector('#screenText');
   const coinCount=document.querySelector('#coinCount'),bestCount=document.querySelector('#bestCount');
