@@ -37,3 +37,15 @@
 .message-screen .screen-card p{max-width:510px;margin:22px auto 26px;white-space:pre-line;font-size:clamp(13px,1.8vw,16px);line-height:1.9;color:#e3edf3}
 .message-screen h1 em{color:#c6f58a}
 @media(max-width:650px){.message-screen .screen-card{width:92%;padding:20px 15px}.message-screen .screen-card p{font-size:12px;line-height:1.7;margin:15px auto 18px}}
+
+
+/* New Year launch countdown and reserved artwork area */
+.menu-art{height:clamp(82px,13vw,132px);max-width:470px;margin:0 auto 17px;border:1px dashed rgba(216,240,255,.34);border-radius:12px;background:linear-gradient(120deg,rgba(86,142,164,.18),rgba(22,51,75,.38)),radial-gradient(ellipse at 50% 100%,rgba(185,243,107,.13),transparent 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#d9edf7;text-shadow:0 2px 12px #0008}
+.menu-art>span{font-size:17px;color:#c9f58a;line-height:1}.menu-art strong{font:clamp(12px,2vw,17px) 'Russo One',sans-serif;letter-spacing:1.5px}.menu-art small{font-size:8px;letter-spacing:2px;color:#a8bdca}
+.countdown-panel{max-width:470px;margin:0 auto 19px;padding:12px 14px;border:1px solid rgba(185,243,107,.22);border-radius:10px;background:rgba(4,14,26,.42)}
+.countdown-caption{font-size:8px;font-weight:800;letter-spacing:2px;color:#a9c1cd;margin-bottom:7px}
+.countdown{font:clamp(19px,3.8vw,31px)/1.2 'Russo One',sans-serif;color:#e8f7ff;letter-spacing:1px;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(185,243,107,.22)}
+.countdown-note{margin-top:7px;color:#9eb3c1;font-size:9px;line-height:1.5}
+.countdown-panel.test-mode{border-color:rgba(185,243,107,.55);background:rgba(74,112,42,.16)}
+.menu-screen .primary-button:disabled{cursor:not-allowed;filter:grayscale(.72);opacity:.48;box-shadow:none}
+@media(max-width:650px){.menu-art{height:76px;margin-bottom:10px}.menu-art small{font-size:7px}.countdown-panel{padding:9px 10px;margin-bottom:12px}.countdown-caption{font-size:7px}.countdown-note{font-size:8px}.countdown{font-size:clamp(17px,5vw,24px)}}
