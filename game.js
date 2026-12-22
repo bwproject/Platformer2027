@@ -3,6 +3,7 @@
   const screen=document.querySelector('#screen'),playButton=document.querySelector('#playButton');
   const title=document.querySelector('#screenTitle'),screenText=document.querySelector('#screenText');
   const coinCount=document.querySelector('#coinCount'),bestCount=document.querySelector('#bestCount');
+  const energyCount=document.querySelector('#energyCount');
   const progressFill=document.querySelector('#progressFill'),levelName=document.querySelector('#levelName');
   const W=960,H=540,keys={left:false,right:false,crouch:false,jump:false};
   const sceneWidth=W,sceneCount=16;
@@ -25,6 +26,8 @@
   const hudSheet=new Image();
   hudSheet.src='assets/706212CB-24BC-4529-9C8A-8B10363C7677.png';
   const HUD={x:14,y:12,w:520};
+  const collectibleSheet=new Image();
+  collectibleSheet.src='assets/2B725740-D645-46F4-B000-6243B0CABC47.png';
   const backgroundSheet=new Image();
   backgroundSheet.src='assets/72741406-5E68-4496-9AEF-55601BA96E8B.png';
   backgroundSheet.onload=()=>{};
@@ -82,24 +85,29 @@
       );
     }
   }
-  const gems=[];
+  const gems=[],energyCans=[];
   for(let scene=0;scene<sceneCount;scene++){
     const x=scene*sceneWidth;
     const localPlatforms=[
       {x:x+235,y:370,w:145,h:18},{x:x+485,y:335,w:150,h:18},{x:x+735,y:385,w:145,h:18}
     ];
     platforms.push(...localPlatforms);
-    [[x+115,410],[x+300,335],[x+555,300],[x+795,350]].forEach(([gx,gy],i)=>gems.push({x:gx,y:gy,r:10,phase:scene*.63+i*.7,taken:false}));
+    [[x+115,410],[x+300,335],[x+555,300],[x+795,350]].forEach(([gx,gy],i)=>gems.push({x:gx,y:gy,r:16,phase:scene*.63+i*.7,taken:false}));
+    // Two Adrenaline Rush cans in every district, placed along the route.
+    [[x+205,405],[x+690,405]].forEach(([cx,cy],i)=>energyCans.push({x:cx,y:cy,w:30,h:48,phase:scene*.8+i*.9,taken:false}));
   }
   const spawn={x:75,y:403};
-  let player,collected,gameState='menu',lastTime=0,elapsed=0,best=Number(localStorage.getItem('platformer-best')||0);\n  const maxHealth=5,health=5,maxMana=100,mana=100,energyDrinks=0;
+  let player,collected,gameState='menu',lastTime=0,elapsed=0,best=Number(localStorage.getItem('platformer-best')||0);\n  const maxHealth=5,health=5,maxMana=100,mana=100;
+  let energyDrinks=0;
   bestCount.textContent=best;
   function reset(){
     player={x:spawn.x,y:spawn.y,w:30,h:52,vx:0,vy:0,onGround:false,face:1,walk:0,animTime:0};
-    gems.forEach(g=>g.taken=false);collected=0;world.camera=0;elapsed=0;updateHud();
+    gems.forEach(g=>g.taken=false);energyCans.forEach(c=>c.taken=false);
+    collected=0;energyDrinks=0;world.camera=0;elapsed=0;updateHud();
   }
   function updateHud(){
     coinCount.textContent=collected+' / '+gems.length;
+    if(energyCount)energyCount.textContent=energyDrinks+' / '+energyCans.length;
     progressFill.style.width=(collected/gems.length*100)+'%';
     const scene=Math.min(sceneCount-1,Math.floor(Math.max(0,player?player.x:0)/sceneWidth));
     levelName.textContent='ЛОКАЦИЯ '+String(scene+1).padStart(2,'0')+' · '+sceneNames[scene]+' · '+challengeNames[scene%4];
@@ -107,7 +115,7 @@
   function showScreen(mode){
     gameState=mode;screen.classList.remove('hidden');screen.classList.toggle('menu-screen',mode==='menu');
     if(mode==='menu'){title.innerHTML='НОВОГОДНИЕ<br><em>ПРИКЛЮЧЕНИЯ</em>';screenText.textContent='Отправляйся в праздничное путешествие по заснеженному Екатеринбургу. Исследуй 16 локаций и собирай волшебные кристаллы!';playButton.innerHTML='НАЧАТЬ НОВОГОДНЕЕ ПРИКЛЮЧЕНИЕ <span>→</span>'}
-    if(mode==='won'){title.innerHTML='ГОРОД<br><em>ПРОЙДЕН!</em>';screenText.textContent='Ты преодолел все 16 локаций и собрал '+collected+' из '+gems.length+' кристаллов. Отличная работа!';playButton.innerHTML='ПРОЙТИ ЕЩЁ РАЗ <span>↻</span>'}
+    if(mode==='won'){title.innerHTML='ГОРОД<br><em>ПРОЙДЕН!</em>';screenText.textContent='Ты преодолел все 16 локаций, собрала '+collected+' из '+gems.length+' алмазов и '+energyDrinks+' из '+energyCans.length+' банок энергетика. Отличная работа!';playButton.innerHTML='ПРОЙТИ ЕЩЁ РАЗ <span>↻</span>'}
     if(mode==='lost'){title.innerHTML='УПС!<br><em>ТЫ УПАЛ</em>';screenText.textContent='Не удалось перепрыгнуть пропасть. Попробуй пройти маршрут заново — все кристаллы вернутся на свои места.';playButton.innerHTML='НАЧАТЬ ЗАНОВО <span>↻</span>'}
     if(mode==='paused'){title.innerHTML='ПАУЗА';screenText.textContent='Передохни немного — путешествие подождёт.';playButton.innerHTML='ПРОДОЛЖИТЬ <span>→</span>'}
   }
@@ -153,6 +161,7 @@
       }
     }
     for(const gem of gems)if(!gem.taken&&overlap(player,{x:gem.x-gem.r,y:gem.y-gem.r,w:gem.r*2,h:gem.r*2})){gem.taken=true;collected++;updateHud()}
+    for(const can of energyCans)if(!can.taken&&overlap(player,{x:can.x-8,y:can.y-8,w:can.w+16,h:can.h+16})){can.taken=true;energyDrinks++;updateHud()}
     world.camera=Math.max(0,Math.min(world.width-W,player.x-W*.38));
     updateHud();
     if(player.y>H+80){showScreen('lost');return}
@@ -209,7 +218,8 @@
       roundedRect(b.x,b.y,b.w,b.h,8,'#e8f4ed');
       roundedRect(b.x+4,b.y+5,b.w-8,8,4,'#b9d9cf');
     });
-    gems.forEach(g=>{if(g.taken)return;ctx.save();ctx.translate(g.x,g.y+Math.sin(elapsed*3+g.phase)*5);ctx.rotate(elapsed*.8+g.phase);ctx.shadowColor='#b9f36b';ctx.shadowBlur=22;ctx.fillStyle='#c9ff82';ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(9,0);ctx.lineTo(0,12);ctx.lineTo(-9,0);ctx.closePath();ctx.fill();ctx.restore()});
+    gems.forEach(g=>{if(g.taken)return;ctx.save();ctx.translate(g.x,g.y+Math.sin(elapsed*3+g.phase)*5);ctx.rotate(Math.sin(elapsed*1.5+g.phase)*.12);ctx.shadowColor='#62aaff';ctx.shadowBlur=20;if(collectibleSheet.complete&&collectibleSheet.naturalWidth){ctx.drawImage(collectibleSheet,770,230,766,640,-19,-17,38,34)}else{ctx.fillStyle='#c9eaff';ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(13,0);ctx.lineTo(0,16);ctx.lineTo(-13,0);ctx.closePath();ctx.fill()}ctx.restore()});
+    energyCans.forEach(c=>{if(c.taken)return;ctx.save();ctx.translate(c.x+c.w/2,c.y+c.h/2+Math.sin(elapsed*3+c.phase)*4);ctx.shadowColor='#ffb52e';ctx.shadowBlur=18;if(collectibleSheet.complete&&collectibleSheet.naturalWidth){ctx.drawImage(collectibleSheet,125,35,490,960,-14,-25,28,50)}else{roundedRect(-10,-22,20,44,5,'#171b2a');roundedRect(-8,-20,16,5,2,'#e6a62e')}ctx.restore()});
     drawCharacter();
     ctx.fillStyle='#e7f2e9';ctx.fillRect(world.width-75,310,5,145);ctx.fillStyle='#b9f36b';ctx.beginPath();ctx.moveTo(world.width-70,312);ctx.lineTo(world.width-20,326);ctx.lineTo(world.width-70,345);ctx.closePath();ctx.fill();
     ctx.restore();
