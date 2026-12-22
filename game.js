@@ -21,7 +21,6 @@
       }
     }
   }
-  updateLaunchGate();
   window.setInterval(updateLaunchGate,250);
   const coinCount=document.querySelector('#coinCount'),bestCount=document.querySelector('#bestCount');
   const energyCount=document.querySelector('#energyCount');
