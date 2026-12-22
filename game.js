@@ -86,6 +86,9 @@
       {x:x+430,y:420,w:42,h:35},{x:x+555,y:405,w:48,h:50}
     );
   }
+  // The tunnel roof is also a solid platform: players can jump onto it and
+  // run across the top, while the lower passage still requires crouching.
+  crouchZones.forEach(z=>platforms.push({x:z.x,y:374,w:z.w,h:16,crouchRoof:true}));
   // Platforms are deliberately spread from y=390 up to y=95.
   // Consecutive ledges have jumpable height differences and enough horizontal room.
   const upperRoutePatterns=[
