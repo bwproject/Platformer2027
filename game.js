@@ -113,19 +113,34 @@
     );
   }
   function placeOnPlatform(scene,targetOffset,itemW,itemH){
-    const targetX=scene*sceneWidth+targetOffset+itemW/2;
-    const candidates=platforms.filter(p=>
-      p.x>=scene*sceneWidth&&p.x+p.w<=(scene+1)*sceneWidth&&
-      p.w>=itemW+8&&targetX>=p.x+itemW/2+4&&targetX<=p.x+p.w-itemW/2-4
+    const sceneStart=scene*sceneWidth,sceneEnd=sceneStart+sceneWidth;
+    const targetX=sceneStart+targetOffset+itemW/2;
+    // Accept any platform in this scene that can fully support the item.
+    let candidates=platforms.filter(p=>
+      Number.isFinite(p.x)&&Number.isFinite(p.y)&&Number.isFinite(p.w)&&
+      p.x>=sceneStart&&p.x+p.w<=sceneEnd&&p.w>=itemW+8&&
+      targetX>=p.x+itemW/2+4&&targetX<=p.x+p.w-itemW/2-4
     );
-    // Pick the platform closest to the requested point, then anchor the item
-    // directly above its top edge (including ground platforms).
-    const platform=candidates.sort((a,b)=>
+    // Defensive fallback: choose the nearest ground segment in the same scene.
+    // This prevents a collectible-layout mismatch from aborting the entire game.
+    let platform=candidates.sort((a,b)=>
       Math.abs((a.x+a.w/2)-targetX)-Math.abs((b.x+b.w/2)-targetX)
     )[0];
-    if(!platform)throw new Error('No supporting platform for collectible in scene '+(scene+1));
-    return {x:Math.max(platform.x+4,Math.min(targetX-itemW/2,platform.x+platform.w-itemW-4)),
-      y:platform.y-itemH};
+    if(!platform){
+      const ground=platforms.filter(p=>p.ground&&p.x>=sceneStart&&p.x+p.w<=sceneEnd)
+        .sort((a,b)=>Math.abs(Math.max(a.x,Math.min(targetX,a.x+a.w))-targetX)-
+                     Math.abs(Math.max(b.x,Math.min(targetX,b.x+b.w))-targetX))[0];
+      if(ground){
+        platform=ground;
+      }else{
+        // Last-resort support surface, constrained to the current scene.
+        const supportX=Math.max(sceneStart+4,Math.min(targetX-itemW/2,sceneEnd-itemW-4));
+        platform={x:supportX-4,y:455,w:itemW+8,h:16};
+        platforms.push(platform);
+      }
+    }
+    const itemX=Math.max(platform.x+4,Math.min(targetX-itemW/2,platform.x+platform.w-itemW-4));
+    return {x:itemX,y:platform.y-itemH};
   }
   for(let scene=0;scene<sceneCount;scene++){
     [115,345,555,815].forEach((offset,i)=>{
