@@ -28,20 +28,44 @@
       width: min(100%, 1240px);
       margin: auto;
     }
+    .landing-frame {
+      position: relative;
+      padding: clamp(14px, 2.4vw, 30px);
+      border: 1px solid rgba(202, 231, 248, .28);
+      border-radius: 30px;
+      background: linear-gradient(145deg, rgba(16, 39, 62, .94), rgba(7, 20, 37, .96));
+      box-shadow: 0 30px 100px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.08);
+      overflow: hidden;
+    }
+    .landing-frame::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 18% 45%, rgba(89,178,205,.16), transparent 42%),
+                  radial-gradient(ellipse at 82% 0%, rgba(185,243,107,.10), transparent 48%);
+    }
     .landing-layout {
+      position: relative;
+      z-index: 1;
       display: grid;
-      grid-template-columns: minmax(260px, .78fr) minmax(0, 1.22fr);
-      align-items: center;
-      gap: clamp(12px, 2.4vw, 34px);
+      grid-template-columns: minmax(260px, .82fr) minmax(0, 1.18fr);
+      align-items: stretch;
+      gap: clamp(14px, 2.2vw, 28px);
     }
     .landing-character {
       width: 100%;
-      height: min(82svh, 760px);
-      min-height: 420px;
+      min-height: 520px;
+      height: min(76svh, 720px);
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: visible;
+      padding: 14px;
+      border: 1px solid rgba(203,231,247,.25);
+      border-radius: 22px;
+      background: linear-gradient(160deg, rgba(131,190,211,.13), rgba(7,20,37,.52));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 14px 38px rgba(0,0,0,.2);
+      overflow: hidden;
       pointer-events: none;
     }
     .landing-character img {
@@ -55,8 +79,79 @@
     .landing-card {
       width: 100%;
       margin-inline: auto;
-      padding: clamp(24px, 5vw, 64px);
-      border-radius: clamp(16px, 2.2vw, 26px);
+      padding: clamp(8px, 1.6vw, 20px);
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      overflow: visible;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .landing-title-panel {
+      padding: clamp(20px, 3vw, 34px) 16px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(211,235,248,.22);
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(116,166,190,.13), rgba(8,24,43,.56));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 12px 30px rgba(0,0,0,.16);
+    }
+    .landing-title-panel .eyebrow {
+      margin-bottom: 17px;
+      letter-spacing: clamp(1.5px, .35vw, 3px);
+      text-shadow: 0 0 18px rgba(185,243,107,.18);
+    }
+    .landing-title-panel h1 {
+      font-size: clamp(39px, 5.2vw, 70px);
+      line-height: 1.04;
+      letter-spacing: .5px;
+    }
+    .landing-card .countdown-panel {
+      max-width: none;
+      margin: 0 0 20px;
+      padding: clamp(17px, 2.4vw, 25px) 16px;
+      border: 1px solid rgba(185,243,107,.34);
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(15,38,53,.92), rgba(5,17,31,.88));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 12px 34px rgba(0,0,0,.22);
+    }
+    .landing-card .countdown-caption {
+      font-size: clamp(8px, .9vw, 10px);
+      letter-spacing: clamp(1px, .2vw, 2px);
+      line-height: 1.6;
+    }
+    .landing-card .countdown {
+      font-size: clamp(23px, 3.2vw, 39px);
+      text-shadow: 0 0 22px rgba(185,243,107,.2);
+    }
+    .landing-card .countdown-note { font-size: 11px; }
+    .landing-card .primary-button {
+      position: relative;
+      align-self: center;
+      min-width: min(310px, 100%);
+      min-height: 64px;
+      padding: 18px 34px;
+      border: 1px solid rgba(240,255,218,.75);
+      border-radius: 16px;
+      background: linear-gradient(110deg, #e6ffb7 0%, #b9f36b 48%, #8ed34c 100%);
+      color: #142331;
+      box-shadow: 0 12px 34px rgba(169,232,94,.28), inset 0 1px 0 rgba(255,255,255,.65);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 1.4px;
+      transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+    }
+    .landing-card .primary-button:not(:disabled):hover {
+      transform: translateY(-3px);
+      box-shadow: 0 17px 42px rgba(169,232,94,.38), inset 0 1px 0 rgba(255,255,255,.7);
+      filter: brightness(1.04);
+    }
+    .landing-card .primary-button:disabled {
+      cursor: not-allowed;
+      filter: grayscale(.65);
+      opacity: .58;
+      box-shadow: none;
     }
     .landing-card .primary-button {
       min-width: min(280px, 100%);
@@ -87,28 +182,35 @@
       .landing-card { padding: 48px 52px; }
     }
     @media (min-width: 768px) and (max-width: 991.98px) {
-      .landing-layout { grid-template-columns: minmax(210px, .72fr) minmax(0, 1.28fr); gap: 8px; }
-      .landing-character { min-height: 360px; height: 68svh; }
-      .landing-card { padding: 32px 24px; }
+      .landing-layout { grid-template-columns: minmax(210px, .72fr) minmax(0, 1.28fr); gap: 12px; }
+      .landing-character { min-height: 420px; height: 68svh; }
+      .landing-card { padding: 8px; }
+      .landing-title-panel h1 { font-size: clamp(35px, 5vw, 54px); }
     }
     @media (min-width: 768px) and (max-width: 991.98px) {
       body.page-body { padding: 26px; }
-      .landing-card { padding: 42px 38px; }
+      .landing-card { padding: 8px; }
       .landing-description { max-width: 620px; }
     }
     @media (max-width: 767.98px) {
       body.page-body { padding: 14px; }
-      .landing-layout { grid-template-columns: 1fr; gap: 0; }
-      .landing-character { height: clamp(220px, 62vw, 340px); min-height: 0; margin-bottom: -12px; }
+      .landing-frame { padding: 10px; border-radius: 22px; }
+      .landing-layout { grid-template-columns: 1fr; gap: 12px; }
+      .landing-character { height: clamp(250px, 65vw, 360px); min-height: 0; padding: 8px; border-radius: 17px; }
       .landing-character img { object-position: center 42%; }
-      .landing-card { padding: 28px 20px; }
+      .landing-card { padding: 4px; }
+      .landing-title-panel { padding: 20px 10px; margin-bottom: 13px; border-radius: 16px; }
+      .landing-title-panel h1 { font-size: clamp(38px, 9vw, 58px); }
       .landing-card .menu-features { gap: 12px 18px; }
     }
     @media (max-width: 575.98px) {
       body.page-body { padding: 10px; align-items: flex-start; }
       .landing-page { margin-block: auto; }
       .landing-character { height: clamp(190px, 58vw, 250px); margin-bottom: -8px; }
-      .landing-card { padding: 24px 15px; }
+      .landing-frame { padding: 8px; }
+      .landing-card { padding: 2px; }
+      .landing-title-panel { padding: 18px 8px; }
+      .landing-card .primary-button { min-height: 58px; }
       .landing-card h1 { font-size: clamp(35px, 10vw, 52px); }
       .landing-description { font-size: 12px; line-height: 1.7; }
       .countdown { font-size: clamp(18px, 5.7vw, 27px); }
@@ -120,7 +222,8 @@
     @media (max-height: 700px) and (min-width: 576px) {
       body.page-body { align-items: flex-start; }
       .landing-page { margin-block: auto; }
-      .landing-card { padding-block: 26px; }
+      .landing-card { padding-block: 8px; }
+      .landing-character { min-height: 360px; }
       .landing-description { margin-block: 14px 18px; }
       .countdown-panel { padding: 11px 14px; margin-bottom: 14px; }
       .landing-card .menu-features { margin-top: 17px; }
@@ -135,14 +238,17 @@
   <main class="landing-page container-fluid px-0">
     <div class="landing-snow" aria-hidden="true"><i class="fa-regular fa-snowflake"></i><span>✦</span><i class="fa-regular fa-snowflake"></i></div>
 
+    <div class="landing-frame">
     <div class="landing-layout">
       <div class="landing-character" aria-label="Иллюстрация персонажа">
         <img src="assets/index/2868EFF1-7C2F-45FA-BD6C-41AA85EDC364.png?v=20261222-1" alt="Персонаж новогоднего приключения">
       </div>
 
       <section class="landing-card">
-      <div class="eyebrow">ОДНА БОЛЬШАЯ ЗИМНЯЯ ИСТОРИЯ</div>
-      <h1>НОВОГОДНИЕ<br><em>ПРИКЛЮЧЕНИЯ</em></h1>
+      <div class="landing-title-panel">
+        <div class="eyebrow">ОДНА БОЛЬШАЯ ЗИМНЯЯ ИСТОРИЯ</div>
+        <h1>НОВОГОДНИЕ<br><em>ПРИКЛЮЧЕНИЯ</em></h1>
+      </div>
 
       <div id="countdownPanel" class="countdown-panel">
         <div class="countdown-caption"><i class="fa-regular fa-clock me-2" aria-hidden="true"></i>ДО НАЧАЛА НОВОГОДНЕГО ПРИКЛЮЧЕНИЯ</div>
@@ -159,6 +265,7 @@
       </div>
       <div class="landing-foot">СОБИРАЙ · ПРЫГАЙ · ИССЛЕДУЙ</div>
       </section>
+    </div>
     </div>
   </main>
 
