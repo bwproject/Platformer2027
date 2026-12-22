@@ -137,8 +137,18 @@
     (() => {
       const message = document.querySelector("#finishMessage");
       const query = new URLSearchParams(location.search);
+      if (sessionStorage.getItem("platformer-play-finish-sound") === "1") {
+        sessionStorage.removeItem("platformer-play-finish-sound");
+        const jingle = new Audio("sound/06_level_complete.wav");
+        jingle.volume = 0.55;
+        window.finishJingle = jingle;
+        const playback = jingle.play();
+        if (playback?.catch) playback.catch(() => {});
+      } else {
+        sessionStorage.removeItem("platformer-play-finish-sound");
+      }
       message.textContent = window.GAME_TEXTS?.finish || "Ты большая умница — ты справилась! ❤️";
-      const totals = { gems: 64, cans: 3, kinder: 8 };
+      const totals = { gems: 64, cans: 4, kinder: 8 };
       let collected = { gems: 0, cans: 0, kinder: 0 };
       try {
         collected.gems = Math.max(0, Math.min(totals.gems, Number(localStorage.getItem("platformer-final-gems") || 0)));
