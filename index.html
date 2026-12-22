@@ -103,9 +103,13 @@
       text-shadow: 0 0 18px rgba(185,243,107,.18);
     }
     .landing-title-panel h1 {
-      font-size: clamp(39px, 5.2vw, 70px);
-      line-height: 1.04;
-      letter-spacing: .5px;
+      width: 100%;
+      max-width: 100%;
+      font-size: clamp(32px, 4.35vw, 58px);
+      line-height: 1.06;
+      letter-spacing: 0;
+      overflow-wrap: anywhere;
+      word-break: normal;
     }
     .landing-card .countdown-panel {
       max-width: none;
@@ -166,26 +170,53 @@
     .landing-snow i {
       color: #c9f58a;
     }
+    .landing-card .menu-features {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+      margin-top: 20px;
+    }
     .landing-card .menu-features span {
-      display: inline-flex;
+      min-width: 0;
+      min-height: 54px;
+      padding: 10px 8px;
+      display: flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
+      border: 1px solid rgba(202,231,248,.22);
+      border-radius: 13px;
+      background: linear-gradient(145deg, rgba(116,166,190,.12), rgba(8,24,43,.55));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 8px 20px rgba(0,0,0,.14);
+      text-align: center;
+      line-height: 1.45;
+      white-space: normal;
     }
     .landing-card .menu-features i {
       color: #c9f58a;
       font-size: 12px;
     }
     .landing-foot {
-      padding-top: 2px;
+      margin-top: 10px;
+      padding: 13px 10px;
+      border: 1px solid rgba(202,231,248,.18);
+      border-radius: 13px;
+      background: rgba(5,17,31,.38);
+      color: #b7cbd7;
+      text-align: center;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
     }
     @media (min-width: 1200px) {
-      .landing-card { padding: 48px 52px; }
+      .landing-card { padding: 8px; }
     }
     @media (min-width: 768px) and (max-width: 991.98px) {
       .landing-layout { grid-template-columns: minmax(210px, .72fr) minmax(0, 1.28fr); gap: 12px; }
       .landing-character { min-height: 420px; height: 68svh; }
       .landing-card { padding: 8px; }
-      .landing-title-panel h1 { font-size: clamp(35px, 5vw, 54px); }
+      .landing-title-panel h1 { font-size: clamp(30px, 4.5vw, 46px); }
     }
     @media (min-width: 768px) and (max-width: 991.98px) {
       body.page-body { padding: 26px; }
@@ -200,8 +231,8 @@
       .landing-character img { object-position: center 42%; }
       .landing-card { padding: 4px; }
       .landing-title-panel { padding: 20px 10px; margin-bottom: 13px; border-radius: 16px; }
-      .landing-title-panel h1 { font-size: clamp(38px, 9vw, 58px); }
-      .landing-card .menu-features { gap: 12px 18px; }
+      .landing-title-panel h1 { font-size: clamp(34px, 8vw, 52px); }
+      .landing-card .menu-features { grid-template-columns: 1fr; gap: 8px; }
     }
     @media (max-width: 575.98px) {
       body.page-body { padding: 10px; align-items: flex-start; }
@@ -215,9 +246,9 @@
       .landing-description { font-size: 12px; line-height: 1.7; }
       .countdown { font-size: clamp(18px, 5.7vw, 27px); }
       .landing-card .primary-button { width: 100%; min-height: 54px; }
-      .landing-card .menu-features { gap: 10px 14px; font-size: 7px; }
+      .landing-card .menu-features { grid-template-columns: 1fr; gap: 7px; font-size: 9px; }
       .landing-card .menu-features span { white-space: normal; }
-      .landing-foot { font-size: 8px; letter-spacing: 1.5px; }
+      .landing-foot { font-size: 8px; letter-spacing: 1.5px; padding: 11px 8px; }
     }
     @media (max-height: 700px) and (min-width: 576px) {
       body.page-body { align-items: flex-start; }
@@ -236,7 +267,7 @@
 </head>
 <body class="page-body">
   <main class="landing-page container-fluid px-0">
-    <div class="landing-snow" aria-hidden="true"><i class="fa-regular fa-snowflake"></i><span>✦</span><i class="fa-regular fa-snowflake"></i></div>
+    <div class="landing-snow" aria-hidden="true"><i class="fa-regular fa-snowflake"></i><i class="fa-regular fa-snowflake"></i></div>
 
     <div class="landing-frame">
     <div class="landing-layout">
