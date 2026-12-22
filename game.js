@@ -32,7 +32,7 @@
   const collectibleSheet=new Image();
   collectibleSheet.src='assets/2B725740-D645-46F4-B000-6243B0CABC47.png';
   const backgroundSheet=new Image();
-  backgroundSheet.src='assets/72741406-5E68-4496-9AEF-55601BA96E8B.png';
+  backgroundSheet.src='assets/72741406-5E68-4496-9AEF-55601BA96E8B.png?v=20261222-3';
   backgroundSheet.onload=()=>{};
   // Original character sheet is cropped at runtime; no external sprite pack is required.
   const sprite=new Image();
