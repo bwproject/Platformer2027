@@ -7,14 +7,71 @@
   <meta name="description" content="Финал новогоднего приключения и подсказка о подарке.">
   <title>Ты справилась! ❤️</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    html { min-height: 100%; }
+    body.page-body {
+      min-height: 100svh;
+      width: 100%;
+      margin: 0;
+      padding: clamp(14px, 4vw, 46px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      background-color: #081426;
+      background-image: linear-gradient(rgba(5, 14, 29, .38), rgba(5, 14, 29, .52)),
+        url("assets/index/4FB81937-0887-4E2F-841C-572AAB8E1D64.png?v=20261222-1");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+    .finish-page { width: min(100%, 1080px); margin: auto; }
+    .finish-card {
+      width: 100%;
+      max-width: none;
+      padding: clamp(26px, 5vw, 62px);
+      border: 1px solid rgba(211,235,248,.30);
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(16,39,62,.48), rgba(7,20,37,.56));
+      box-shadow: 0 30px 90px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.12);
+      text-align: center;
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+    .finish-card .menu-mark { margin-bottom: 20px; color: #d7edfa; font-size: 12px; font-weight: 800; letter-spacing: 3px; }
+    .finish-card .eyebrow { margin-bottom: 14px; color: #c9f58a; font-size: 12px; letter-spacing: 3px; }
+    .finish-card h1 { margin: 0 0 25px; font-size: clamp(38px, 6vw, 64px); line-height: 1.08; }
+    .finish-card .story-text {
+      width: min(100%, 900px);
+      max-width: 900px;
+      margin: 0 auto 28px;
+      color: #f0f7fc;
+      font-size: clamp(18px, 2vw, 25px);
+      font-weight: 500;
+      line-height: 1.7;
+      text-align: center;
+      white-space: pre-line;
+      text-shadow: 0 2px 12px rgba(0,0,0,.45);
+    }
+    .finish-stats { margin: 0 auto 26px; color: #d5f6a8; font-size: 15px; }
+    .finish-card .primary-button { min-height: 62px; padding: 17px 30px; }
+    @media (max-width: 767.98px) {
+      body.page-body { padding: 14px; background-attachment: scroll; }
+      .finish-card { padding: 28px 20px; border-radius: 21px; }
+      .finish-card .menu-mark, .finish-card .eyebrow { font-size: 10px; letter-spacing: 2px; }
+      .finish-card .story-text { font-size: clamp(16px, 4.3vw, 20px); line-height: 1.62; margin-bottom: 23px; }
+      .finish-card .primary-button { width: 100%; }
+    }
+  </style>
 </head>
 <body class="page-body">
-  <main class="landing-page">
+  <main class="finish-page">
     <section class="landing-card story-card finish-card">
-      <div class="menu-mark"><span>✦</span> ПРИКЛЮЧЕНИЕ ЗАВЕРШЕНО <span>✦</span></div>
+      <div class="menu-mark">ПРИКЛЮЧЕНИЕ ЗАВЕРШЕНО</div>
       <div class="eyebrow">МОЯ ГЕРОИНЯ</div>
       <h1>ТЫ<br><em>СПРАВИЛАСЬ! ❤️</em></h1>
-      <p id="finishMessage" class="story-text" style="white-space: pre-line"></p>
+      <p id="finishMessage" class="story-text"></p>
       <div class="finish-stats" id="finishStats" aria-live="polite"></div>
       <button id="againButton" class="primary-button">ПРОЙТИ ЕЩЁ РАЗ <span>↻</span></button>
     </section>
@@ -22,19 +79,20 @@
   <script src="texts.js?v=20261222-2"></script>
   <script>
     (() => {
-      document.querySelector("#finishMessage").textContent = window.GAME_TEXTS.finish;
+      const message = document.querySelector("#finishMessage");
       const query = new URLSearchParams(location.search);
+      message.textContent = window.GAME_TEXTS?.finish || "Ты большая умница — ты справилась! ❤️";
       let gems = 0, cans = 0;
       try {
-        gems = Number(localStorage.getItem('platformer-final-gems') || 0);
-        cans = Number(localStorage.getItem('platformer-final-cans') || 0);
+        gems = Number(localStorage.getItem("platformer-final-gems") || 0);
+        cans = Number(localStorage.getItem("platformer-final-cans") || 0);
       } catch (error) {
-        console.warn('Статистика прохождения недоступна:', error);
+        console.warn("Статистика прохождения недоступна:", error);
       }
-      document.querySelector('#finishStats').textContent =
-        'Собрано: ' + gems + ' алмазов и ' + cans + ' банок энергетика.';
-      document.querySelector('#againButton').addEventListener('click', () => {
-        location.href = 'index.html' + (query.has('test') ? '?test' : '');
+      document.querySelector("#finishStats").textContent =
+        "Собрано: " + gems + " алмазов и " + cans + " банок энергетика.";
+      document.querySelector("#againButton").addEventListener("click", () => {
+        location.href = "index.html" + (query.has("test") ? "?test" : "");
       });
     })();
   </script>
