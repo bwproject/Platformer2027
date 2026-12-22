@@ -16,6 +16,37 @@
   const eggCount=document.querySelector('#eggCount');
   const progressFill=document.querySelector('#progressFill'),levelName=document.querySelector('#levelName');
   const W=960,H=540,keys={left:false,right:false,crouch:false,jump:false};
+  const soundButton=document.querySelector('#soundButton');
+  const sounds={
+    diamond:new Audio('sound/01_diamond_pickup.wav'),
+    adrenaline:new Audio('sound/02_adrenaline_can.wav'),
+    kinder:new Audio('sound/03_kinder_special_pickup.wav'),
+    jump:new Audio('sound/04_jump.wav'),
+    footsteps:new Audio('sound/05_snow_footsteps_loop.wav'),
+    finish:new Audio('sound/06_level_complete.wav')
+  };
+  Object.values(sounds).forEach(audio=>{audio.preload='auto';audio.volume=.55});
+  sounds.footsteps.loop=true;sounds.footsteps.volume=.28;
+  let soundEnabled=true,audioUnlocked=false;
+  function unlockAudio(){audioUnlocked=true}
+  function playSound(name){
+    if(!soundEnabled||!audioUnlocked)return;
+    const audio=sounds[name];if(!audio)return;
+    audio.pause();audio.currentTime=0;
+    const playback=audio.play();if(playback?.catch)playback.catch(()=>{});
+  }
+  function stopFootsteps(){
+    const audio=sounds.footsteps;
+    if(!audio.paused){audio.pause();audio.currentTime=0}
+  }
+  function updateFootsteps(){
+    const audio=sounds.footsteps;
+    const shouldPlay=soundEnabled&&audioUnlocked&&gameState==='playing'&&player&&player.onGround&&Math.abs(player.vx)>25;
+    if(shouldPlay&&audio.paused){const playback=audio.play();if(playback?.catch)playback.catch(()=>{})}
+    else if(!shouldPlay&&!audio.paused)stopFootsteps();
+  }
+  window.addEventListener('pointerdown',unlockAudio,{once:true});
+  window.addEventListener('keydown',unlockAudio,{once:true});
   const sceneWidth=W,sceneCount=16;
   const world={width:sceneWidth*sceneCount,camera:0};
   const sceneNames=[
@@ -202,14 +233,19 @@
     levelName.textContent='ЛОКАЦИЯ '+String(scene+1).padStart(2,'0')+' · '+sceneNames[scene]+' · '+challengeNames[scene%4];
   }
   function showScreen(mode){
-    gameState=mode;screen.classList.remove('hidden');
+    stopFootsteps();gameState=mode;screen.classList.remove('hidden');
     if(mode==='lost'){title.innerHTML='УПС!<br><em>ТЫ УПАЛА</em>';screenText.textContent='Не удалось перепрыгнуть пропасть. Попробуй пройти маршрут заново — все алмазы и энергетики вернутся на свои места.';playButton.innerHTML='НАЧАТЬ ЗАНОВО <span>↻</span>'}
     if(mode==='paused'){title.innerHTML='ПАУЗА';screenText.textContent='Передохни немного — путешествие подождёт.';playButton.innerHTML='ПРОДОЛЖИТЬ <span>→</span>'}
   }
-  function start(){if(gameState==='lost')reset();gameState='playing';screen.classList.add('hidden')}
+  function start(){unlockAudio();if(gameState==='lost')reset();gameState='playing';screen.classList.add('hidden')}
   playButton.addEventListener('click',start);
   document.querySelector('#restartButton').addEventListener('click',()=>{reset();gameState='playing';screen.classList.add('hidden')});
-  document.querySelector('#soundButton').addEventListener('click',e=>{e.currentTarget.textContent=e.currentTarget.textContent==='♫'?'♪':'♫'});
+  soundButton.addEventListener('click',e=>{
+    unlockAudio();soundEnabled=!soundEnabled;
+    e.currentTarget.textContent=soundEnabled?'♫':'♪';
+    e.currentTarget.setAttribute('aria-label',soundEnabled?'Выключить звук':'Включить звук');
+    if(!soundEnabled)stopFootsteps();
+  });
   function keyChange(e,down){
     const k=e.key.toLowerCase(),map={arrowleft:'left',a:'left',arrowright:'right',d:'right',arrowdown:'crouch',s:'crouch',control:'crouch',' ':'jump',w:'jump',arrowup:'jump'};
     if(map[k]){keys[map[k]]=down;e.preventDefault()}
@@ -238,7 +274,7 @@
     );
     player.vx=blockedByTunnel?0:direction*(crouch?150:260);if(direction&&player.vx)player.face=direction;
     player.walk+=Math.abs(player.vx)*dt*.035;player.animTime+=dt;
-    if(keys.jump&&player.onGround&&!crouch){player.vy=-570;player.onGround=false;keys.jump=false}
+    if(keys.jump&&player.onGround&&!crouch){player.vy=-570;player.onGround=false;keys.jump=false;playSound('jump')}
     player.vy=Math.min(player.vy+1500*dt,850);
     const oldY=player.y;player.x=Math.max(0,Math.min(world.width-player.w,player.x+player.vx*dt));
     player.y+=player.vy*dt;player.onGround=false;
@@ -252,30 +288,32 @@
         else player.x=b.x+b.w;
       }
     }
-    for(const gem of gems)if(!gem.taken&&overlap(player,{x:gem.x-gem.r,y:gem.y-gem.r,w:gem.r*2,h:gem.r*2})){gem.taken=true;collected++;updateHud()}
-    for(const can of energyCans)if(!can.taken&&overlap(player,{x:can.x-8,y:can.y-8,w:can.w+16,h:can.h+16})){can.taken=true;energyDrinks++;updateHud()}
+    for(const gem of gems)if(!gem.taken&&overlap(player,{x:gem.x-gem.r,y:gem.y-gem.r,w:gem.r*2,h:gem.r*2})){gem.taken=true;collected++;playSound('diamond');updateHud()}
+    for(const can of energyCans)if(!can.taken&&overlap(player,{x:can.x-8,y:can.y-8,w:can.w+16,h:can.h+16})){can.taken=true;energyDrinks++;playSound('adrenaline');updateHud()}
     for(const egg of kinderEggs){
       if(egg.taken)continue;
       // Require actual rectangle overlap: no generous vertical pickup radius.
       if(overlap(player,egg)){
         egg.taken=true;
         kinderCollected=Math.min(kinderEggs.length,kinderCollected+1);
-        updateHud();
+        playSound('kinder');updateHud();
       }
     }
+    updateFootsteps();
     world.camera=Math.max(0,Math.min(world.width-W,player.x-W*.38));
     updateHud();
     // Complete the run as soon as the player reaches the finish marker.
     // Keep this check before the fall handler so the finish transition always wins.
     if(!finishing&&player.x+player.w>=world.width-90){
       finishing=true;
-      gameState='finished';
+      stopFootsteps();gameState='finished';
       Object.keys(keys).forEach(key=>keys[key]=false);
       try{
         if(collected>best){best=collected;localStorage.setItem('platformer-best',String(best))}
         localStorage.setItem('platformer-final-gems',String(collected));
         localStorage.setItem('platformer-final-cans',String(energyDrinks));
         localStorage.setItem('platformer-final-kinder',String(kinderCollected));
+        sessionStorage.setItem('platformer-play-finish-sound','1');
       }catch(storageError){console.warn('Не удалось сохранить статистику прохождения:',storageError)}
       const finishUrl=new URL('./finish.html',window.location.href);
       if(launchTest)finishUrl.searchParams.set('test','');
