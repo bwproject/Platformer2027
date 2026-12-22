@@ -310,24 +310,18 @@
     const first=Math.max(0,Math.floor(world.camera/sceneWidth));
     const last=Math.min(sceneCount-1,Math.floor((world.camera+W)/sceneWidth));
     const cellW=backgroundSheet.naturalWidth/4,cellH=backgroundSheet.naturalHeight/4;
-    // The new atlas is 7680×4320: each of its 16 cells is exactly 1920×1080.
-    // Draw each cell at 960×540 (exact 2:1 reduction) without stretching or blur.
+    // Each atlas cell is 1920×1080. Draw directly into the 1920×1080
+    // backing buffer in physical pixels, independent of the gameplay transform.
+    // This prevents a second scaling pass and keeps adjacent districts pixel-aligned.
     ctx.save();
+    ctx.setTransform(1,0,0,1,0,0);
     ctx.imageSmoothingEnabled=false;
     for(let i=first;i<=last;i++){
       const [col,row]=sceneCrops[i];
-      ctx.drawImage(backgroundSheet,col*cellW,row*cellH,cellW,cellH,
-        i*sceneWidth-world.camera,0,sceneWidth,H);
-    }
-    // Keep the subtle district transition, but use the same undistorted 16:9 framing.
-    for(let i=first;i<=Math.min(last,sceneCount-2);i++){
-      const transitionStart=(i+1)*sceneWidth-180;
-      const amount=Math.max(0,Math.min(1,(world.camera-transitionStart)/180));
-      if(amount<=0)continue;
-      const [col,row]=sceneCrops[i+1];
-      ctx.save();ctx.beginPath();ctx.rect(transitionStart-world.camera,0,180,H);ctx.clip();ctx.globalAlpha=amount;
-      ctx.drawImage(backgroundSheet,col*cellW,row*cellH,cellW,cellH,
-        (i+1)*sceneWidth-world.camera-180,0,sceneWidth,H);ctx.restore();
+      const destinationX=Math.round((i*sceneWidth-world.camera)*RENDER_SCALE);
+      ctx.drawImage(backgroundSheet,
+        col*cellW,row*cellH,cellW,cellH,
+        destinationX,0,canvas.width/sceneCount*sceneCount/sceneCount,canvas.height);
     }
     ctx.restore();
   }
