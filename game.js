@@ -166,7 +166,8 @@
     for(const can of energyCans)if(!can.taken&&overlap(player,{x:can.x-8,y:can.y-8,w:can.w+16,h:can.h+16})){can.taken=true;energyDrinks++;updateHud()}
     world.camera=Math.max(0,Math.min(world.width-W,player.x-W*.38));
     updateHud();
-    if(player.y>H+80){showScreen('lost');return}
+    // Complete the run as soon as the player reaches the finish marker.
+    // Keep this check before the fall handler so the finish transition always wins.
     if(!finishing&&player.x+player.w>=world.width-90){
       finishing=true;
       gameState='finished';
@@ -176,11 +177,12 @@
         localStorage.setItem('platformer-final-gems',String(collected));
         localStorage.setItem('platformer-final-cans',String(energyDrinks));
       }catch(storageError){console.warn('Не удалось сохранить статистику прохождения:',storageError)}
-      const finishUrl=new URL('finish.html',window.location.href);
+      const finishUrl=new URL('./finish.html',window.location.href);
       if(launchTest)finishUrl.searchParams.set('test','');
-      window.location.assign(finishUrl.href);
+      window.location.href=finishUrl.href;
       return;
     }
+    if(player.y>H+80){showScreen('lost');return}
   }
   function roundedRect(x,y,w,h,r,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
   function drawFallbackBackground(){
