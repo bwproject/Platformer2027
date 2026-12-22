@@ -113,13 +113,19 @@
     levelName.textContent='ЛОКАЦИЯ '+String(scene+1).padStart(2,'0')+' · '+sceneNames[scene]+' · '+challengeNames[scene%4];
   }
   function showScreen(mode){
-    gameState=mode;screen.classList.remove('hidden');screen.classList.toggle('menu-screen',mode==='menu');
-    if(mode==='menu'){title.innerHTML='НОВОГОДНИЕ<br><em>ПРИКЛЮЧЕНИЯ</em>';screenText.textContent='Отправляйся в праздничное путешествие по заснеженному Екатеринбургу. Исследуй 16 локаций и собирай волшебные кристаллы!';playButton.innerHTML='НАЧАТЬ НОВОГОДНЕЕ ПРИКЛЮЧЕНИЕ <span>→</span>'}
-    if(mode==='won'){title.innerHTML='ГОРОД<br><em>ПРОЙДЕН!</em>';screenText.textContent='Ты преодолел все 16 локаций, собрала '+collected+' из '+gems.length+' алмазов и '+energyDrinks+' из '+energyCans.length+' банок энергетика. Отличная работа!';playButton.innerHTML='ПРОЙТИ ЕЩЁ РАЗ <span>↻</span>'}
-    if(mode==='lost'){title.innerHTML='УПС!<br><em>ТЫ УПАЛ</em>';screenText.textContent='Не удалось перепрыгнуть пропасть. Попробуй пройти маршрут заново — все кристаллы вернутся на свои места.';playButton.innerHTML='НАЧАТЬ ЗАНОВО <span>↻</span>'}
+    gameState=mode;screen.classList.remove('hidden');screen.classList.toggle('menu-screen',mode==='menu'||mode==='intro');
+    screen.classList.toggle('message-screen',mode==='intro'||mode==='won');
+    if(mode==='menu'){title.innerHTML='НОВОГОДНИЕ<br><em>ПРИКЛЮЧЕНИЯ</em>';screenText.textContent='Отправляйся в праздничное путешествие по заснеженному Екатеринбургу. Исследуй 16 локаций, собирай алмазы и банки энергетика!';playButton.innerHTML='НАЧАТЬ НОВОГОДНЕЕ ПРИКЛЮЧЕНИЕ <span>→</span>'}
+    if(mode==='intro'){title.innerHTML='ДЛЯ ТЕБЯ,<br><em>ЛИЗА ❤️</em>';screenText.textContent='Дорогая моя любимая Елизавета!\n\nЧтобы узнать, куда я спрятал твой новогодний подарок, тебе нужно пройти эту простую 2D-игру, которую я навайбкодил за пару часов.\n\nЛюблю тебя, Лизка ❤️';playButton.innerHTML='ОТКРЫТЬ ПРИКЛЮЧЕНИЕ <span>→</span>'}
+    if(mode==='won'){title.innerHTML='ТЫ<br><em>СПРАВИЛАСЬ! ❤️</em>';screenText.textContent='Ты молодец и справилась! Надеюсь, этот 2027 год будет таким же простым и лёгким, как эта мини-игра.\n\nТвой подарок спрятан (вставить где) — беги за ним быстрее, как Неон из Valorant! 😉\n\nЛюблю тебя, спасибо, что ты со мной ❤️\n\nСобрано: '+collected+' / '+gems.length+' алмазов и '+energyDrinks+' / '+energyCans.length+' банок энергетика.';playButton.innerHTML='ПРОЙТИ ЕЩЁ РАЗ <span>↻</span>'}
+    if(mode==='lost'){title.innerHTML='УПС!<br><em>ТЫ УПАЛА</em>';screenText.textContent='Не удалось перепрыгнуть пропасть. Попробуй пройти маршрут заново — все алмазы и энергетики вернутся на свои места.';playButton.innerHTML='НАЧАТЬ ЗАНОВО <span>↻</span>'}
     if(mode==='paused'){title.innerHTML='ПАУЗА';screenText.textContent='Передохни немного — путешествие подождёт.';playButton.innerHTML='ПРОДОЛЖИТЬ <span>→</span>'}
   }
-  function start(){if(gameState==='won'||gameState==='lost'||gameState==='menu')reset();gameState='playing';screen.classList.add('hidden')}
+  function start(){
+    if(gameState==='menu'){showScreen('intro');return}
+    if(gameState==='intro'||gameState==='won'||gameState==='lost')reset();
+    gameState='playing';screen.classList.add('hidden');screen.classList.remove('message-screen');
+  }
   playButton.addEventListener('click',start);
   document.querySelector('#restartButton').addEventListener('click',()=>{reset();showScreen('menu')});
   document.querySelector('#soundButton').addEventListener('click',e=>{e.currentTarget.textContent=e.currentTarget.textContent==='♫'?'♪':'♫'});
