@@ -7,6 +7,7 @@
   const title=document.querySelector('#screenTitle'),screenText=document.querySelector('#screenText');
   const coinCount=document.querySelector('#coinCount'),bestCount=document.querySelector('#bestCount');
   const energyCount=document.querySelector('#energyCount');
+  const eggCount=document.querySelector('#eggCount');
   const progressFill=document.querySelector('#progressFill'),levelName=document.querySelector('#levelName');
   const W=960,H=540,keys={left:false,right:false,crouch:false,jump:false};
   const sceneWidth=W,sceneCount=16;
@@ -143,7 +144,7 @@
   function updateHud(){
     coinCount.textContent=collected+' / '+gems.length;
     if(energyCount)energyCount.textContent=energyDrinks+' / '+energyCans.length;
-    const eggCount=document.querySelector('#eggCount');if(eggCount)eggCount.textContent=kinderCollected+' / '+kinderEggs.length;
+    if(eggCount)eggCount.textContent=kinderCollected+' / '+kinderEggs.length;
     progressFill.style.width=(collected/gems.length*100)+'%';
     const scene=Math.min(sceneCount-1,Math.floor(Math.max(0,player?player.x:0)/sceneWidth));
     levelName.textContent='ЛОКАЦИЯ '+String(scene+1).padStart(2,'0')+' · '+sceneNames[scene]+' · '+challengeNames[scene%4];
@@ -177,7 +178,12 @@
     const direction=(keys.right?1:0)-(keys.left?1:0);
     // Low passages reject a standing player; crouch to move through safely.
     const nextX=player.x+direction*(crouch?150:260)*dt;
-    const blockedByTunnel=!crouchZones.every(z=>!(nextX+player.w>z.x&&nextX<z.x+z.w)||player.h<=32);
+    // The crouch restriction applies only where the character physically intersects
+    // the low overhead beam (not to the whole vertical column of the level).
+    const blockedByTunnel=crouchZones.some(z=>
+      nextX+player.w>z.x&&nextX<z.x+z.w&&
+      player.y+player.h>374&&player.y<416&&player.h>32
+    );
     player.vx=blockedByTunnel?0:direction*(crouch?150:260);if(direction&&player.vx)player.face=direction;
     player.walk+=Math.abs(player.vx)*dt*.035;player.animTime+=dt;
     if(keys.jump&&player.onGround&&!crouch){player.vy=-570;player.onGround=false;keys.jump=false}
@@ -196,7 +202,19 @@
     }
     for(const gem of gems)if(!gem.taken&&overlap(player,{x:gem.x-gem.r,y:gem.y-gem.r,w:gem.r*2,h:gem.r*2})){gem.taken=true;collected++;updateHud()}
     for(const can of energyCans)if(!can.taken&&overlap(player,{x:can.x-8,y:can.y-8,w:can.w+16,h:can.h+16})){can.taken=true;energyDrinks++;updateHud()}
-    for(const egg of kinderEggs)if(!egg.taken&&overlap(player,{x:egg.x-8,y:egg.y-8,w:egg.w+16,h:egg.h+16})){egg.taken=true;kinderCollected++;updateHud()}
+    for(const egg of kinderEggs){
+      if(egg.taken)continue;
+      // Use the player's and collectible's centers with a forgiving pickup radius.
+      // This remains reliable when the egg overlaps a ledge or the ground visually.
+      const px=player.x+player.w/2,py=player.y+player.h/2;
+      const ex=egg.x+egg.w/2,ey=egg.y+egg.h/2;
+      if(Math.abs(px-ex)<player.w/2+egg.w/2+12&&
+         Math.abs(py-ey)<player.h/2+egg.h/2+12){
+        egg.taken=true;
+        kinderCollected=Math.min(kinderEggs.length,kinderCollected+1);
+        updateHud();
+      }
+    }
     world.camera=Math.max(0,Math.min(world.width-W,player.x-W*.38));
     updateHud();
     // Complete the run as soon as the player reaches the finish marker.
