@@ -35,8 +35,9 @@ jobs:
           test -d assets
           tar -czf platformer2027.tar.gz index.html style.css game.js assets
           tar -tzf platformer2027.tar.gz
+          sha256sum index.html | cut -d ' ' -f 1 > index.html.sha256
 
-      - name: Delete old game directory and upload fresh version
+      - name: Delete old game directory and install fresh version
         env:
           SSHPASS: ${{ secrets.SERVER_PASSWORD }}
         run: |
@@ -50,32 +51,46 @@ jobs:
           SSH_OPTS="-o StrictHostKeyChecking=accept-new -o ConnectTimeout=20"
           TARGET="/hdd/compose/pelican-wings/volumes/f1972106-319b-4063-a001-3fbd0f10f66c/webroot/projectbw.ru/2027"
           ARCHIVE="/tmp/platformer2027-deploy.tar.gz"
+          INDEX_TMP="/tmp/platformer2027-index.html"
+          INDEX_SHA_TMP="/tmp/platformer2027-index.html.sha256"
 
-          # Upload and validate the archive BEFORE touching the live directory.
+          # Upload archive, index.html and its expected checksum independently.
           sshpass -e scp ${SSH_OPTS} platformer2027.tar.gz "root@ip.projectbw.ru:${ARCHIVE}"
+          sshpass -e scp ${SSH_OPTS} index.html "root@ip.projectbw.ru:${INDEX_TMP}"
+          sshpass -e scp ${SSH_OPTS} index.html.sha256 "root@ip.projectbw.ru:${INDEX_SHA_TMP}"
 
           sshpass -e ssh ${SSH_OPTS} root@ip.projectbw.ru "bash -s" <<REMOTE
           set -Eeuo pipefail
           TARGET='$TARGET'
           ARCHIVE='$ARCHIVE'
+          INDEX_TMP='$INDEX_TMP'
+          INDEX_SHA_TMP='$INDEX_SHA_TMP'
 
           test -s "$ARCHIVE"
+          test -s "$INDEX_TMP"
+          EXPECTED_INDEX_SHA="$(cat "$INDEX_SHA_TMP")"
+          ACTUAL_UPLOAD_SHA="$(sha256sum "$INDEX_TMP" | cut -d ' ' -f 1)"
+          test "$ACTUAL_UPLOAD_SHA" = "$EXPECTED_INDEX_SHA"
           tar -tzf "$ARCHIVE" >/dev/null
 
-          # Remove the entire previous deployment, including obsolete files.
+          # Delete every old file and directory before installing the new build.
           rm -rf -- "$TARGET"
           mkdir -p "$TARGET"
-
-          # Extract the newly uploaded version into the clean directory.
           tar -xzf "$ARCHIVE" -C "$TARGET"
-          rm -f "$ARCHIVE"
 
-          # Fail the Action unless the essential files are present.
-          test -s "$TARGET/index.html"
+          # Overwrite index.html explicitly from the current GitHub checkout.
+          install -m 0644 "$INDEX_TMP" "$TARGET/index.html"
+
+          # Verify the live index.html is byte-for-byte identical to the repository file.
+          LIVE_INDEX_SHA="$(sha256sum "$TARGET/index.html" | cut -d ' ' -f 1)"
+          test "$LIVE_INDEX_SHA" = "$EXPECTED_INDEX_SHA"
+
           test -s "$TARGET/style.css"
           test -s "$TARGET/game.js"
           test -d "$TARGET/assets"
 
+          rm -f "$ARCHIVE" "$INDEX_TMP" "$INDEX_SHA_TMP"
+          echo "Verified deployed index.html SHA256: $LIVE_INDEX_SHA"
           echo "Fresh deployment installed at $TARGET"
           REMOTE
 
