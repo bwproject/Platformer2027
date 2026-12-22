@@ -2,11 +2,34 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <script>
+    // Удаляем устаревшие кеши приложения и его Service Worker.
+    (() => {
+      const appPath = new URL(".", location.href).pathname;
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.getRegistrations().then(registrations => {
+          registrations.forEach(registration => {
+            const scope = new URL(registration.scope).pathname;
+            if (scope.startsWith(appPath)) registration.unregister();
+          });
+        }).catch(() => {});
+      }
+      if ("caches" in window) {
+        caches.keys().then(keys => {
+          keys.filter(key => /platformer2027|platformer-2027/i.test(key))
+            .forEach(key => caches.delete(key));
+        }).catch(() => {});
+      }
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101827">
   <meta name="description" content="Финал новогоднего приключения и подсказка о подарке.">
   <title>Ты справилась! ❤️</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261222-5">
   <style>
     html { min-height: 100%; }
     body.page-body {
@@ -76,7 +99,7 @@
       <button id="againButton" class="primary-button">ПРОЙТИ ЕЩЁ РАЗ <span>↻</span></button>
     </section>
   </main>
-  <script src="texts.js?v=20261222-2"></script>
+  <script src="texts.js?v=20261222-3"></script>
   <script>
     (() => {
       const message = document.querySelector("#finishMessage");
