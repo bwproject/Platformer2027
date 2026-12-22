@@ -67,3 +67,35 @@ body{min-height:100svh;width:100%;display:flex;align-items:center;justify-conten
 .game-frame{width:100%}
 @media(max-width:767.98px){body,.page-body{padding:12px}.landing-page,.shell{width:100%}.landing-card,.story-card{border-radius:16px}.story-text{font-size:clamp(13px,3.5vw,16px);line-height:1.75}}
 @media(max-height:650px) and (min-width:768px){body,.page-body{align-items:flex-start}.landing-page,.shell{margin-block:auto}}
+
+
+/* Game page: fixed 1920×1080 design canvas, uniformly scaled to fit the viewport. */
+html,body.game-page{width:100%;height:100%;min-height:100%;margin:0;padding:0;overflow:hidden}
+body.game-page{display:block;position:relative;background:#0b121d}
+.game-shell{position:absolute!important;left:50%;top:50%;width:1920px!important;height:1080px!important;max-width:none!important;margin:0!important;padding:0!important;transform:translate(-50%,-50%) scale(var(--game-scale,1));transform-origin:center center}
+.game-shell .game-frame{position:absolute;inset:0;width:1920px;height:1080px;max-height:none;aspect-ratio:auto;border:0;border-radius:0;overflow:hidden;box-shadow:none;background:#101827}
+.game-shell #game{position:absolute;inset:0;display:block;width:1920px;height:1080px;max-width:none;object-fit:fill}
+.game-shell .topbar{position:absolute;z-index:4;top:0;left:0;right:0;height:92px;padding:0 54px;gap:28px;background:linear-gradient(180deg,rgba(5,13,25,.82),rgba(5,13,25,.12));}
+.game-shell .brand{font-size:30px}
+.game-shell .top-stats{gap:16px;font-size:13px}
+.game-shell .top-stats strong{font-size:18px}
+.game-shell .divider{height:25px;margin:0 12px}
+.game-shell .icon-button{width:48px;height:48px;font-size:22px}
+.game-shell .hud{z-index:3;top:112px;left:54px;right:54px}
+.game-shell .level-tag{font-size:16px}
+.game-shell .progress{width:240px;height:8px}
+.game-shell .screen{z-index:6}
+.game-shell .screen-card{width:min(760px,85%)}
+.game-shell footer{position:absolute;z-index:4;left:0;right:0;bottom:0;height:58px;padding:0 54px;background:linear-gradient(0deg,rgba(5,13,25,.78),rgba(5,13,25,0));font-size:12px}
+.game-shell footer button{font-size:13px}
+.game-shell .touch-controls{z-index:5;bottom:82px;left:54px;right:54px}
+@media(max-width:767.98px){
+  .game-shell .topbar{height:92px;padding:0 42px;gap:18px}
+  .game-shell .brand{font-size:28px}
+  .game-shell .top-stats{gap:12px}
+  .game-shell .top-stats strong{font-size:17px}
+  .game-shell .divider{margin:0 7px}
+  .game-shell .hud{top:112px;left:42px;right:42px}
+  .game-shell footer{padding:0 42px}
+  .game-shell .touch-controls{bottom:82px;left:42px;right:42px}
+}
