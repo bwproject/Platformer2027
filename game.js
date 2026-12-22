@@ -27,7 +27,7 @@
   ];
   // Pixel-art HUD atlas: the empty frames and the filled hearts/mana are parts of one image.
   const hudSheet=new Image();
-  hudSheet.src='assets/706212CB-24BC-4529-9C8A-8B10363C7677.png';
+  hudSheet.src='assets/hud/BF607DAB-70C1-47C1-BDE0-94C08EA2AEBD.png';
   const HUD={x:14,y:12,w:360};
   const collectibleSheet=new Image();
   collectibleSheet.src='assets/2B725740-D645-46F4-B000-6243B0CABC47.png';
@@ -101,7 +101,7 @@
   }
   const spawn={x:75,y:403};
   let player,collected,gameState='playing',lastTime=0,elapsed=0,best=Number(localStorage.getItem('platformer-best')||0),finishing=false;
-  const maxHealth=5,health=5,maxMana=100,mana=100;
+  const maxHealth=6,health=6,maxMana=100,mana=100;
   let energyDrinks=0;
   bestCount.textContent=best;
   function reset(){
@@ -266,28 +266,40 @@
     ctx.restore();
     drawHudOverlay();
   }
-  // Draw the supplied pixel-art HUD atlas over the game world.
+  // Draw the new HUD atlas: upper half is the empty frame, lower half supplies fills.
   function drawHudOverlay(){
     if(!hudSheet.complete||!hudSheet.naturalWidth)return;
-    const sx=hudSheet.naturalWidth/1648,sy=hudSheet.naturalHeight/944;
-    const scale=Math.min(.24,(W-24)/1515),dx=12,dy=12;
+    const sx=hudSheet.naturalWidth/1672,sy=hudSheet.naturalHeight/941;
+    const scale=Math.min(.24,(W-24)/(1305*1)),dx=12,dy=12;
     ctx.save();ctx.imageSmoothingEnabled=false;
-    // Main frame: portrait, heart outlines, meters and collectible panels.
-    ctx.drawImage(hudSheet,65*sx,10*sy,1515*sx,700*sy,dx,dy,1515*scale,700*scale);
-    // Filled hearts from the lower sample row, aligned over the five heart slots.
-    ctx.drawImage(hudSheet,560*sx,728*sy,510*sx,82*sy,
-      dx+(550-65)*scale,dy+(42-10)*scale,680*scale,82*scale);
-    // Pixel-art fills for the two status meters.
-    const meterX=dx+(660-65)*scale,meterW=805*scale,meterH=24*scale;
-    ctx.drawImage(hudSheet,520*sx,810*sy,600*sx,55*sy,meterX,dy+(224-10)*scale,meterW,meterH);
-    ctx.drawImage(hudSheet,520*sx,875*sy,600*sx,48*sy,meterX,dy+(329-10)*scale,meterW,meterH);
-    // Values in the number windows beside the can and diamond.
+    // Upper panel: portrait, six empty hearts and empty mana bar.
+    ctx.drawImage(hudSheet,175*sx,8*sy,1305*sx,272*sy,dx,dy,1305*scale,272*scale);
+    // Six filled hearts are sampled from the lower panel and placed over the empty slots.
+    const heartSourceX=555,heartSourceY=590,heartStep=130,heartW=125,heartH=120;
+    const heartDestX=555,heartDestY=39;
+    for(let i=0;i<maxHealth;i++){
+      if(i>=health)break;
+      ctx.drawImage(hudSheet,(heartSourceX+i*heartStep)*sx,heartSourceY*sy,heartW*sx,heartH*sy,
+        dx+heartDestX*scale+i*heartStep*scale,dy+heartDestY*scale,heartW*scale,heartH*scale);
+    }
+    // Mana fill is clipped to the current mana percentage inside the empty upper bar.
+    const manaRatio=Math.max(0,Math.min(1,mana/maxMana));
+    if(manaRatio>0){
+      const mx=650,my=735,mw=765,mh=70,barX=650,barY=174,barW=765,barH=70;
+      ctx.save();
+      ctx.beginPath();ctx.rect(dx+barX*scale,dy+barY*scale,barW*scale*manaRatio,barH*scale);ctx.clip();
+      ctx.drawImage(hudSheet,mx*sx,my*sy,mw*sx*manaRatio,mh*sy,
+        dx+barX*scale,dy+barY*scale,barW*scale*manaRatio,barH*scale);
+      ctx.restore();
+    }
+    // Middle row panels: Adrenaline cans, diamonds and the decorative gift item.
+    ctx.drawImage(hudSheet,175*sx,288*sy,1305*sx,250*sy,dx,dy+282*scale,1305*scale,250*scale);
     ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.font='bold '+Math.max(13,17*scale/.36)+'px Manrope, sans-serif';
     ctx.fillStyle='#fff0fb';ctx.shadowColor='#ff3b9d';ctx.shadowBlur=7;
-    const countY=dy+(565-10)*scale;
-    ctx.fillText(String(energyDrinks),dx+(555-65)*scale,countY);
-    ctx.fillText(String(collected),dx+(1290-65)*scale,countY);
+    const countY=dy+(414)*scale;
+    ctx.fillText(String(energyDrinks),dx+492*scale,countY);
+    ctx.fillText(String(collected),dx+935*scale,countY);
     ctx.restore();
   }
   function frame(t){const dt=Math.min((t-lastTime)/1000||0,.033);lastTime=t;update(dt);draw();requestAnimationFrame(frame)}
