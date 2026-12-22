@@ -4,12 +4,6 @@ on:
   push:
     branches:
       - main
-    paths:
-      - 'index.html'
-      - 'style.css'
-      - 'game.js'
-      - 'assets/**'
-      - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
 permissions:
