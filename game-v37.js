@@ -270,7 +270,7 @@
   bestCount.textContent=best;
   function reset(){
     health=maxHealth;
-    player={x:spawn.x,y:spawn.y,w:30,h:52,vx:0,vy:0,onGround:false,face:1,walk:0,animTime:0};
+    player={x:spawn.x,y:spawn.y,w:30,h:52,vx:0,vy:0,onGround:false,face:1,walk:0,animTime:0,crouchLocked:false,crouching:false};
     gems.forEach(g=>g.taken=false);energyCans.forEach(c=>c.taken=false);kinderEggs.forEach(e=>e.taken=false);
     collected=0;energyDrinks=0;kinderCollected=0;world.camera=0;elapsed=0;updateHud();
   }
@@ -312,7 +312,15 @@
   function overlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
   function update(dt){
     if(editorMode||gameState!=='playing')return;elapsed+=dt;
-    const crouch=keys.crouch&&player.onGround,targetH=crouch?30:52;
+    // Once the player crouches inside a low passage, keep the low hitbox
+    // until the whole character has cleared the passage horizontally.
+    const insideCrouchPassage=player.onGround&&player.y+player.h>416&&player.y<455&&
+      crouchZones.some(z=>player.x+player.w>z.x&&player.x<z.x+z.w);
+    if(keys.crouch&&insideCrouchPassage)player.crouchLocked=true;
+    if(player.crouchLocked&&!insideCrouchPassage)player.crouchLocked=false;
+    const crouch=player.onGround&&(keys.crouch||player.crouchLocked);
+    player.crouching=crouch;
+    const targetH=crouch?30:52;
     if(player.h!==targetH){player.y+=player.h-targetH;player.h=targetH}
     const direction=(keys.right?1:0)-(keys.left?1:0);
     // Low passages reject a standing player; crouch to move through safely.
@@ -418,7 +426,7 @@
     const p=player;ctx.save();ctx.translate(p.x+p.w/2,p.y+p.h);ctx.scale(p.face,1);
     let list=frames.idle,index=0;
     if(!p.onGround){list=frames.action;index=p.vy<0?1:5}
-    else if(keys.crouch){list=frames.crouch;index=keys.left||keys.right?1:0}
+    else if(p.crouching){list=frames.crouch;index=keys.left||keys.right?1:0}
     else if(Math.abs(p.vx)>1){list=frames.run;index=Math.floor(p.walk)%list.length}
     else{list=frames.idle;index=Math.floor(p.animTime*2)%list.length}
     if(processedSprite){
