@@ -109,15 +109,32 @@
       }
       const labels={platforms:'Платформы',character:'Персонаж',items:'Предметы',background:'Фоны',hud:'Интерфейс'};
       const loadImage=async (key,path)=>{
-        const img=new Image();
-        await new Promise((resolve,reject)=>{
-          img.onload=resolve;
-          img.onerror=()=>reject(new Error(labels[key]||key));
-          img.src=path;
-        });
-        if(img.decode) await img.decode();
-        if(!img.naturalWidth) throw new Error(labels[key]||key);
-        return img;
+        const name=labels[key]||key;
+        for(let attempt=0;attempt<2;attempt++){
+          try{
+            const img=new Image();
+            img.decoding='async';
+            const url=new URL(path,location.href);
+            if(attempt)url.searchParams.set('_retry',String(Date.now()));
+            await new Promise((resolve,reject)=>{
+              img.onload=resolve;
+              img.onerror=()=>reject(new Error('не удалось загрузить файл'));
+              img.src=url.href;
+            });
+            if(!img.naturalWidth||!img.naturalHeight)throw new Error('пустое изображение');
+            // Some browsers reject decode() even when the image is usable.
+            if(img.decode){try{await img.decode()}catch(e){
+              const probe=document.createElement('canvas');
+              probe.width=1;probe.height=1;
+              const ctx=probe.getContext('2d');
+              if(!ctx)throw e;
+              ctx.drawImage(img,0,0,1,1);
+            }}
+            return img;
+          }catch(e){
+            if(attempt)throw new Error(name+' ('+path+'): '+(e.message||'ошибка изображения'));
+          }
+        }
       };
       async function launch(){
         retry.hidden=true;bar.style.width='0%';
@@ -128,16 +145,15 @@
           const sources=Object.entries(window.PLATFORMER_SPRITES.sources);
           let loaded=0;
           status.textContent='0 / '+sources.length;
-          const results=await Promise.allSettled(sources.map(async ([key,path])=>{
-            const img=await loadImage(key,path);
+          const images={};
+          for(const [key,path] of sources){
+            status.textContent='Текстуры: '+loaded+' / '+sources.length+' · '+(labels[key]||key);
+            images[key]=await loadImage(key,path);
             loaded++;
             bar.style.width=(100*loaded/sources.length)+'%';
-            status.textContent='Текстуры: '+loaded+' / '+sources.length;
-            return [key,img];
-          }));
-          const failed=results.filter(r=>r.status==='rejected');
-          if(failed.length) throw new Error(failed.map(r=>r.reason.message).join(', '));
-          window.PLATFORMER_PRELOADED=Object.fromEntries(results.map(r=>r.value));
+          }
+          status.textContent='Текстуры: '+loaded+' / '+sources.length;
+          window.PLATFORMER_PRELOADED=images;
           status.textContent='Запуск игры…';
           await new Promise((resolve,reject)=>{
             const script=document.createElement('script');
