@@ -29,18 +29,23 @@
   <meta name="theme-color" content="#101827">
   <meta name="description" content="Финал новогоднего приключения и подсказка о подарке.">
   <title>Ты справилась! ❤️</title>
-  <link rel="stylesheet" href="style.css?v=20261222-6">
+  <link rel="stylesheet" href="style.css?v=20261223-2">
   <style>
-    html { min-height: 100%; }
+    html {
+      height: auto !important;
+      min-height: 100% !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+    }
     body.page-body {
-      min-height: 100svh;
+      min-height: 100vh;
+      min-height: 100dvh;
+      height: auto !important;
       width: 100%;
       margin: 0;
       padding: clamp(14px, 4vw, 46px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow-x: hidden;
+      display: block !important;
+      overflow: visible !important;
       background-color: #081426;
       background-image: linear-gradient(rgba(5, 14, 29, .38), rgba(5, 14, 29, .52)),
         url("assets/index/4FB81937-0887-4E2F-841C-572AAB8E1D64.png?v=20261222-1");
@@ -49,7 +54,13 @@
       background-repeat: no-repeat;
       background-attachment: fixed;
     }
-    .finish-page { width: min(100%, 1080px); margin: auto; }
+    .finish-page { width: min(100%, 1080px); margin: 0 auto; height: auto; max-height: none; }
+    .finish-page .finish-card {
+      margin: 0 auto;
+      height: auto;
+      max-height: none;
+      overflow: visible;
+    }
     .finish-card {
       width: 100%;
       max-width: none;
@@ -108,7 +119,7 @@
     }
     .finish-card .primary-button { min-height: 62px; padding: 17px 30px; }
     @media (max-width: 767.98px) {
-      body.page-body { padding: 14px; background-attachment: scroll; }
+      body.page-body { padding: 14px 14px max(24px, env(safe-area-inset-bottom)); background-attachment: scroll; }
       .finish-card { padding: 28px 20px; border-radius: 21px; }
       .finish-card .menu-mark, .finish-card .eyebrow { font-size: 10px; letter-spacing: 2px; }
       .finish-card .story-text { font-size: clamp(16px, 4.3vw, 20px); line-height: 1.62; margin-bottom: 23px; }
