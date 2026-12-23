@@ -18,6 +18,7 @@
       };
       window.addEventListener('resize', resizeGame, { passive: true });
       window.addEventListener('orientationchange', resizeGame, { passive: true });
+      document.addEventListener('fullscreenchange', resizeGame);
       resizeGame();
     })();
   </script>
@@ -35,7 +36,10 @@
           <span class="divider"></span><span>KINDER</span><strong id="eggCount">0 / 8</strong>
           <span class="divider"></span><span>РЕКОРД</span><strong id="bestCount">0</strong>
         </div>
-        <button id="soundButton" class="icon-button" aria-label="Звук">♫</button>
+        <div class="game-header-actions">
+          <button id="soundButton" class="icon-button" aria-label="Звук">♫</button>
+          <button id="fullscreenButton" class="icon-button" aria-label="На весь экран" title="На весь экран">⛶</button>
+        </div>
       </header>
 
       <div class="hud">
@@ -71,5 +75,29 @@
   </main>
   <script src="music.js?v=20261223-2"></script>
   <script src="game-v37.js?v=20261223-40"></script>
+  <script>
+    (() => {
+      const button = document.getElementById('fullscreenButton');
+      if (!button) return;
+      const sync = () => {
+        const active = !!document.fullscreenElement;
+        button.textContent = active ? '⤢' : '⛶';
+        button.setAttribute('aria-label', active ? 'Выйти из полноэкранного режима' : 'На весь экран');
+        button.title = active ? 'Выйти из полноэкранного режима' : 'На весь экран';
+      };
+      button.addEventListener('click', async () => {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+          else if (document.querySelector('#game')?.webkitRequestFullscreen) document.querySelector('#game').webkitRequestFullscreen();
+        } catch (error) {
+          console.warn('Полноэкранный режим недоступен:', error);
+        }
+        sync();
+      });
+      document.addEventListener('fullscreenchange', sync);
+      sync();
+    })();
+  </script>
 </body>
 </html>
