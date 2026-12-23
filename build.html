@@ -3,7 +3,9 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101827;color:#e8f4ff;font:15px system-ui,sans-serif}main{max-width:1500px;margin:auto;padding:16px}h1{margin:0 0 8px}p{color:#b6c8d7}button,select,input{font:inherit;color:inherit;background:#203349;border:1px solid #476078;border-radius:8px;padding:9px}button{cursor:pointer}button:hover{background:#304b63}button.primary{background:#b9f36b;color:#142330;font-weight:bold}a{color:#b9f36b}.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}.viewport{position:relative;width:100%;aspect-ratio:16/9;background:#080e18;overflow:hidden;border:1px solid #476078;touch-action:none}iframe{width:100%;height:100%;border:0;pointer-events:none}.overlay{position:absolute;inset:0;cursor:crosshair;touch-action:none}.fields{display:flex;gap:10px;flex-wrap:wrap}label{display:flex;flex-direction:column;gap:4px}input[type=number]{width:90px}input[type=range]{width:min(380px,55vw)}#status{color:#b9f36b}small{color:#b6c8d7}
 </style></head><body><main>
-<h1>Build · редактор уровня</h1><p>Выбери объект на сцене и перетащи его. Голубые рамки — объекты, жёлтая — выбранный. Координаты в логической сетке 960 × 540 на локацию.</p>
+<h1>Build · редактор уровня</h1>
+<nav class="tools"><button id="levelTab" class="primary">Редактор уровня</button><button id="spriteTab">Нарезка спрайтов</button></nav>
+<section id="levelPanel"><p>Выбери объект на сцене и перетащи его. Голубые рамки — объекты, жёлтая — выбранный. Координаты в логической сетке 960 × 540 на локацию.</p>
 <div class="tools"><button id="prev">← Локация</button><input id="scene" type="range" min="0" max="15" value="0"><button id="next">Локация →</button><strong id="sceneLabel"></strong></div>
 <div class="viewport" id="viewport"><iframe id="game" src="game.html?test&amp;build" title="Редактор игрового поля"></iframe><div class="overlay" id="overlay"></div></div>
 <div class="tools"><label>Режим<select id="mode"><option value="select">Выбор и перемещение</option><option value="platforms">Добавить платформу</option><option value="ground">Добавить землю</option><option value="crouchZones">Добавить низкий проход</option><option value="jumpBlocks">Добавить сугроб</option><option value="gems">Добавить алмаз</option><option value="energyCans">Добавить адреналин</option><option value="kinderEggs">Добавить киндер</option></select></label><button id="remove">Удалить выбранный</button><button id="duplicate">Дублировать</button></div>
@@ -11,7 +13,13 @@
 <div class="tools"><button class="primary" id="save">Сохранить черновик</button><button id="preview">Тестировать черновик</button><button id="export">Скачать level-layout.js</button><button id="import">Импорт JS</button><input hidden type="file" id="file" accept=".js,.json"><button id="reset">Сбросить черновик</button></div>
 <p id="status" role="status">Загрузка…</p>
 <small>Черновик хранится в этом браузере. Чтобы опубликовать для всех, замени файл level-layout.js в репозитории скачанным файлом и сделай коммит. Публикация через существующие GitHub Actions.</small>
-</main><script>
+</section>
+<section id="spritePanel" hidden><h2>Нарезка спрайтов</h2><p>Выбери PNG, выдели прямоугольник мышью или пальцем и добавь его в список. Прозрачность сохраняется.</p>
+<div class="tools"><button id="loadAtlas">Лист платформ из игры</button><label>Другой PNG<input id="spriteFile" type="file" accept="image/png,image/webp,image/jpeg"></label><label>Масштаб<select id="spriteZoom"><option value="fit">По ширине</option><option value="1">100%</option><option value="2">200%</option></select></label></div>
+<div style="overflow:auto;max-height:70vh;background:repeating-conic-gradient(#39495a 0% 25%,#263546 0% 50%) 0 0/20px 20px"><canvas id="cropCanvas" style="display:block;touch-action:none;cursor:crosshair"></canvas></div>
+<div class="tools"><label>X<input type="number" id="cropX" min="0"></label><label>Y<input type="number" id="cropY" min="0"></label><label>Ширина<input type="number" id="cropW" min="1"></label><label>Высота<input type="number" id="cropH" min="1"></label><label>Имя спрайта<input id="spriteName" value="platform-01"></label><button class="primary" id="addCrop">Добавить выделение</button><button id="clearCrop">Очистить выделение</button></div>
+<div id="cropList" class="tools"></div><p id="cropStatus" role="status"></p><small>Координаты в пикселях исходного изображения. Скачай нужные PNG и добавь их в assets/platform. Список хранится только до закрытия страницы.</small></section>
+</main><script src="sprite-crop.js?v=1"></script><script>
 const $=id=>document.getElementById(id), frame=$('game'), overlay=$('overlay');
 let ed=null,drag=null,mode='select';
 const key='platformer-level-draft';
