@@ -172,7 +172,7 @@
           <span>АЛМАЗИКИ</span>
         </div>
       </div>
-      <button id="confirmButton" class="primary-button">Я ГОТОВА, НАЧИНАЕМ <span>→</span></button>
+      <a id="confirmButton" class="primary-button" href="game.html">Я ГОТОВА, НАЧИНАЕМ <span>→</span></a>
     </section>
   </main>
   <script src="music.js?v=20261222-1"></script>
@@ -217,10 +217,10 @@
     };
     itemSheet.src = "assets/items/7B8BF6E9-94E4-47AA-B3D0-D08543F36B0C.png?v=20261222-1";
 
-    document.querySelector("#confirmButton").addEventListener("click", () => {
-      const test = new URLSearchParams(location.search).has("test");
-      location.href = "game.html" + (test ? "?test" : "");
-    });
+    // Нативная ссылка надёжнее обработчика click и сохраняет тестовый режим.
+    const confirmButton = document.querySelector("#confirmButton");
+    const testMode = new URLSearchParams(location.search).has("test");
+    confirmButton.href = "game.html" + (testMode ? "?test" : "");
   </script>
 </body>
 </html>
