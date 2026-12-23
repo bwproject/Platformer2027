@@ -9,7 +9,7 @@
   const audio = new Audio(TRACK);
   audio.loop = true;
   audio.preload = 'auto';
-  audio.volume = 0.24;
+  audio.volume = 0.12;
   let unlocked = false;
 
   function syncButton() {
