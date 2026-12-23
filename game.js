@@ -71,10 +71,10 @@
   const sceneCrops=Array.from({length:sceneCount},(_,i)=>[i%4,Math.floor(i/4)]);
   // Pixel-art HUD atlas: the empty frames and the filled hearts/mana are parts of one image.
   const hudSheet=new Image();
-  hudSheet.src='assets/hud/BF607DAB-70C1-47C1-BDE0-94C08EA2AEBD.png';
+  hudSheet.src='assets/hud/game-hud.png';
   const HUD={x:14,y:12,w:360};
   const itemsSheet=new Image();
-  itemsSheet.src='assets/items/7B8BF6E9-94E4-47AA-B3D0-D08543F36B0C.png';
+  itemsSheet.src='assets/items/item-sprites.png';
   let processedItems=null;
   itemsSheet.onload=()=>{
     const off=document.createElement('canvas');off.width=itemsSheet.naturalWidth;off.height=itemsSheet.naturalHeight;
@@ -90,11 +90,11 @@
     ox.putImageData(image,0,0);processedItems=off;
   };
   const backgroundSheet=new Image();
-  backgroundSheet.src='assets/background/7680x4320.png?v=20261222-01';
+  backgroundSheet.src='assets/background/city-scenes.png?v=20261222-01';
   backgroundSheet.onload=()=>{};
   // Original character sheet is cropped at runtime; no external sprite pack is required.
   const sprite=new Image();
-  sprite.src='assets/A751C689-49E6-4655-AB2D-4C4022B989CD.png';
+  sprite.src='assets/character/hero-sprites.png';
   const frames={
     idle:[[21,57,134,243],[158,57,129,243],[295,57,129,243],[427,57,129,243]],
     run:[[576,74,152,226],[729,72,139,228],[870,74,135,230],[1009,76,135,226],[1144,76,140,225],[1286,74,143,228]],

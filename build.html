@@ -20,7 +20,7 @@
 <div class="tools"><label>Группа<select id="spriteGroup"></select></label><label>Кадр<select id="spriteFrame"></select></label><label>Линия снега (Y)<input type="number" id="cropSurface" min="0"></label></div>
 <div class="tools"><label>X<input type="number" id="cropX" min="0"></label><label>Y<input type="number" id="cropY" min="0"></label><label>Ширина<input type="number" id="cropW" min="1"></label><label>Высота<input type="number" id="cropH" min="1"></label><button class="primary" id="addCrop">Применить к кадру</button><button id="newFrame">Новый кадр</button><button id="clearCrop">Очистить выделение</button></div>
 <div class="tools"><button id="saveSprites">Сохранить черновик</button><button id="previewSprites">Проверить в игре</button><button id="exportSprites">Скачать sprite-layout.js</button><button id="resetSprites">Сбросить нарезку</button></div><div id="cropList" class="tools"></div><p id="cropStatus" role="status"></p><small>Координаты в пикселях исходного изображения. Игра использует исходники из репозитория. Сохраняются только координаты в sprite-layout.js.</small></section>
-</main><script src="sprite-layout.js?v=1"></script><script src="sprite-crop.js?v=3"></script><script>
+</main><script src="sprite-layout.js?v=2"></script><script src="sprite-crop.js?v=4"></script><script>
 const $=id=>document.getElementById(id), frame=$('game'), overlay=$('overlay');
 let ed=null,drag=null,mode='select';
 const key='platformer-level-draft';

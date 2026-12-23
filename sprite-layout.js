@@ -1,11 +1,11 @@
 // Source images and crop rectangles in original pixels. Ground rectangles also store surface Y as fifth value.
 window.PLATFORMER_SPRITES = {
   "sources": {
-    "platforms": "assets/platform/DB789BFE-42B6-43D6-B6CD-3270FCF7E9D7.png",
-    "character": "assets/A751C689-49E6-4655-AB2D-4C4022B989CD.png",
-    "items": "assets/items/7B8BF6E9-94E4-47AA-B3D0-D08543F36B0C.png",
-    "background": "assets/background/7680x4320.png",
-    "hud": "assets/hud/BF607DAB-70C1-47C1-BDE0-94C08EA2AEBD.png"
+    "platforms": "assets/platform/winter-platforms.png",
+    "character": "assets/character/hero-sprites.png",
+    "items": "assets/items/item-sprites.png",
+    "background": "assets/background/city-scenes.png",
+    "hud": "assets/hud/game-hud.png"
   },
   "frames": {
     "character.idle": {

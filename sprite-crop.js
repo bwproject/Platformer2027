@@ -1,6 +1,6 @@
 (() => {
  const $=id=>document.getElementById(id), c=$('cropCanvas'),ctx=c.getContext('2d');
- const key='platformer-sprite-draft', base=window.PLATFORMER_SPRITES;
+ const key='platformer-sprite-draft-v2', base=window.PLATFORMER_SPRITES;
  let data=JSON.parse(JSON.stringify(base)),img=null,rect=null,start=null,group='',index=0,loadId=0;
  try{const d=JSON.parse(localStorage.getItem(key));if(d&&d.sources&&d.frames)data=d}catch(e){}
  const fields=['cropX','cropY','cropW','cropH'], names=['x','y','w','h'];
@@ -38,7 +38,7 @@
  $('addCrop').onclick=()=>{const r=read();if(!valid(r)){msg('Некорректная область');return}data.frames[group].rects[index]=r;rect=r;render();msg('Кадр изменён. Сохрани черновик.')};
  $('newFrame').onclick=()=>{const r=read();if(!valid(r)){msg('Сначала выдели область');return}data.frames[group].rects.push(r);index=data.frames[group].rects.length-1;rect=r;frameList();render();msg('Кадр добавлен')};
  $('clearCrop').onclick=()=>{rect=null;sync();render()};
- $('spriteFile').onchange=e=>{e.target.value='';msg('Для игры используй исходники из репозитория. Добавь новый файл в assets и укажи его путь в sprite-layout.js.')};
+
  $('saveSprites').onclick=()=>{try{localStorage.setItem(key,JSON.stringify(data));msg('Черновик сохранён в браузере')}catch(e){msg('Ошибка сохранения: '+e.message)}};
  $('previewSprites').onclick=()=>{try{localStorage.setItem(key,JSON.stringify(data));window.open('game.html?test&draft','_blank')}catch(e){msg(e.message)}};
  $('exportSprites').onclick=()=>{const blob=new Blob(['// Source images and crop rectangles in original pixels.\nwindow.PLATFORMER_SPRITES = '+JSON.stringify(data,null,2)+';\n'],{type:'text/javascript'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='sprite-layout.js';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);msg('Замени sprite-layout.js в репозитории')};
