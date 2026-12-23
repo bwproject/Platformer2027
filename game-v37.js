@@ -224,6 +224,16 @@
       w:54,h:78,phase:i*.7,taken:false
     });
   });
+  const editorMode=new URLSearchParams(location.search).has('build');
+  const draftMode=editorMode||new URLSearchParams(location.search).has('draft');
+  let layout=window.PLATFORMER_LEVEL;
+  if(draftMode){try{const saved=localStorage.getItem('platformer-level-draft');if(saved)layout=JSON.parse(saved)}catch(e){console.warn(e)}}
+  const groups={platforms,crouchZones,jumpBlocks,gems,energyCans,kinderEggs};
+  if(layout&&layout.version===1){
+    for(const [name,arr] of Object.entries(groups)){
+      if(Array.isArray(layout[name])){arr.length=0;arr.push(...layout[name].map(o=>({...o,taken:false})))}
+    }
+  }
   const spawn={x:75,y:403};
   let player,collected,gameState='playing',lastTime=0,elapsed=0,best=(()=>{try{return Number(localStorage.getItem('platformer-best')||0)}catch(_){return 0}})(),finishing=false;
   const maxHealth=6,maxMana=100,mana=100;
@@ -273,7 +283,7 @@
   });
   function overlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
   function update(dt){
-    if(gameState!=='playing')return;elapsed+=dt;
+    if(editorMode||gameState!=='playing')return;elapsed+=dt;
     const crouch=keys.crouch&&player.onGround,targetH=crouch?30:52;
     if(player.h!==targetH){player.y+=player.h-targetH;player.h=targetH}
     const direction=(keys.right?1:0)-(keys.left?1:0);
@@ -453,7 +463,18 @@
     drawCharacter();
     ctx.fillStyle='#e7f2e9';ctx.fillRect(world.width-75,310,5,145);ctx.fillStyle='#b9f36b';ctx.beginPath();ctx.moveTo(world.width-70,312);ctx.lineTo(world.width-20,326);ctx.lineTo(world.width-70,345);ctx.closePath();ctx.fill();
     ctx.restore();
-    drawHudOverlay();
+    if(editorMode && window.PlatformerEditor){
+      const ed=window.PlatformerEditor;
+      ctx.save();ctx.translate(-world.camera,0);
+      for(const [name,arr] of Object.entries(groups)){
+        arr.forEach((o,i)=>{
+          const b=editorBounds(name,o);
+          ctx.strokeStyle=ed.selected?.name===name&&ed.selected?.index===i?'#ffdf55':'#62f4ff';
+          ctx.lineWidth=2;ctx.strokeRect(b.x,b.y,b.w,b.h);
+        });
+      }
+      ctx.restore();
+    } else drawHudOverlay();
   }
   // Draw the new HUD atlas: upper half is the empty frame, lower half supplies fills.
   function drawHudOverlay(){
@@ -493,6 +514,20 @@
     ctx.fillText(String(collected),dx+(935-panelSourceX)*scale,countY);
     ctx.fillText(String(kinderCollected),dx+(1375-panelSourceX)*scale,countY);
     ctx.restore();
+  }
+  function editorBounds(name,o){
+    if(name==='gems')return {x:o.x-o.r,y:o.y-o.r,w:o.r*2,h:o.r*2};
+    if(name==='crouchZones')return {x:o.x,y:374,w:o.w,h:42};
+    return {x:o.x,y:o.y,w:o.w,h:o.h};
+  }
+  if(editorMode){
+    window.PlatformerEditor={
+      groups,selected:null,bounds:editorBounds,
+      get camera(){return world.camera},
+      setCamera(x){world.camera=Math.max(0,Math.min(world.width-W,x))},
+      snapshot(){return {version:1,...Object.fromEntries(Object.entries(groups).map(([k,a])=>[k,a.map(o=>{const c={...o};delete c.taken;return c})]))}},
+      width:world.width
+    };
   }
   function frame(t){const dt=Math.min((t-lastTime)/1000||0,.033);lastTime=t;update(dt);draw();requestAnimationFrame(frame)}
   reset();gameState='playing';screen.classList.add('hidden');requestAnimationFrame(frame);
