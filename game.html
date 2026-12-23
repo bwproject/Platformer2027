@@ -29,6 +29,7 @@
       <h2 id="textureTitle">Загрузка игры</h2>
       <p id="textureStatus">Подготовка текстур…</p>
       <div style="height:12px;background:#29384e;border-radius:12px;overflow:hidden"><div id="textureProgress" style="height:100%;width:0%;background:#75c9ff;transition:width .15s"></div></div>
+      <p id="textureMessage" style="min-height:3em;margin:16px 0 0;color:#ff9acb;font-size:15px;line-height:1.5">Расставляем платформы…</p>
       <button id="textureRetry" hidden style="margin-top:20px">Повторить загрузку</button>
     </div>
   </div>
@@ -92,6 +93,31 @@
       const bar=document.getElementById('textureProgress');
       const retry=document.getElementById('textureRetry');
       const main=document.querySelector('.game-shell');
+      const message=document.getElementById('textureMessage');
+      const messages=[
+        'Расставляем платформы…',
+        'Прячем подарки…',
+        'Устраняем баги…',
+        'Собираем игру…',
+        'Лизка, я тебя люблю ❤️',
+        'Добавляем баги…',
+        'Чистим город…',
+        'Готовим маршруты…',
+        'Вызываем доставку…',
+        'Поздравляем с Новым годом! 🎄',
+        'Елизавета, спасибо, что ты у меня есть ❤️'
+      ];
+      let messageTimer=null;
+      function startMessages(){
+        clearInterval(messageTimer);
+        let i=0;
+        message.textContent=messages[0];
+        messageTimer=setInterval(()=>{
+          i++;
+          if(i>=messages.length){clearInterval(messageTimer);return;}
+          message.textContent=messages[i];
+        },600);
+      }
       const labels={platforms:'Платформы',character:'Персонаж',items:'Предметы',background:'Фоны',hud:'Интерфейс'};
       const loadImage=async (key,path)=>{
         const img=new Image();
@@ -106,6 +132,8 @@
       };
       async function launch(){
         retry.hidden=true;bar.style.width='0%';
+        startMessages();
+        const started=performance.now();
         document.getElementById('textureTitle').textContent='Загрузка игры';
         try{
           const sources=Object.entries(window.PLATFORMER_SPRITES.sources);
@@ -128,9 +156,14 @@
             script.onload=resolve;script.onerror=()=>reject(new Error('Скрипт игры'));
             document.body.appendChild(script);
           });
+          // Give the festive messages time to play even when textures are cached.
+          await new Promise(resolve=>setTimeout(resolve,Math.max(0,6600-(performance.now()-started))));
+          clearInterval(messageTimer);
           main.inert=false;
           overlay.remove();
         }catch(e){
+          clearInterval(messageTimer);
+          message.textContent='Попробуем ещё раз?';
           document.getElementById('textureTitle').textContent='Ошибка загрузки';
           status.textContent='Не удалось загрузить: '+e.message;
           retry.hidden=false;
