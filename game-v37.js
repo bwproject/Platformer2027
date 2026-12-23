@@ -234,6 +234,13 @@
       if(Array.isArray(layout[name])){arr.length=0;arr.push(...layout[name].map(o=>({...o,taken:false})))}
     }
   }
+  // Low passages own their roof collider; rebuild it from the editable zones.
+  for(let i=platforms.length-1;i>=0;i--)if(platforms[i].crouchRoof)platforms.splice(i,1);
+  function syncRoofs(){
+    for(let i=platforms.length-1;i>=0;i--)if(platforms[i].crouchRoof)platforms.splice(i,1);
+    crouchZones.forEach(z=>platforms.push({x:z.x,y:374,w:z.w,h:16,crouchRoof:true}));
+  }
+  syncRoofs();
   const spawn={x:75,y:403};
   let player,collected,gameState='playing',lastTime=0,elapsed=0,best=(()=>{try{return Number(localStorage.getItem('platformer-best')||0)}catch(_){return 0}})(),finishing=false;
   const maxHealth=6,maxMana=100,mana=100;
@@ -467,6 +474,7 @@
       ctx.save();ctx.translate(-world.camera,0);
       for(const [name,arr] of Object.entries(groups)){
         arr.forEach((o,i)=>{
+          if(o.crouchRoof)return;
           const b=editorBounds(name,o);
           ctx.strokeStyle=ed.selected?.name===name&&ed.selected?.index===i?'#ffdf55':'#62f4ff';
           ctx.lineWidth=2;ctx.strokeRect(b.x,b.y,b.w,b.h);
@@ -521,7 +529,7 @@
   }
   if(editorMode){
     window.PlatformerEditor={
-      groups,selected:null,bounds:editorBounds,
+      groups,selected:null,bounds:editorBounds,syncRoofs,
       get camera(){return world.camera},
       setCamera(x){world.camera=Math.max(0,Math.min(world.width-W,x))},
       snapshot(){return {version:1,...Object.fromEntries(Object.entries(groups).map(([k,a])=>[k,a.map(o=>{const c={...o};delete c.taken;return c})]))}},
