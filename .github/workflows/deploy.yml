@@ -35,9 +35,10 @@ jobs:
           test -f finish.html
           test -f style.css
           test -f game.js
+          test -f music.js
           test -f texts.js
           test -d assets
-          tar -czf platformer2027.tar.gz index.html intro.html game.html finish.html style.css game.js texts.js assets
+          tar -czf platformer2027.tar.gz index.html intro.html game.html finish.html style.css game.js music.js texts.js assets
           tar -tzf platformer2027.tar.gz
           sha256sum index.html | cut -d ' ' -f 1 > index.html.sha256
 
