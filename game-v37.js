@@ -317,7 +317,7 @@
     updateHud();
     // Complete the run as soon as the player reaches the finish marker.
     // Keep this check before the fall handler so the finish transition always wins.
-    if(!finishing&&player.x+player.w>=world.width-90){
+    if(!finishing&&player.x>=world.width-240){
       finishing=true;
       stopFootsteps();gameState='finished';
       Object.keys(keys).forEach(key=>keys[key]=false);
@@ -330,7 +330,7 @@
       }catch(storageError){console.warn('Не удалось сохранить статистику прохождения:',storageError)}
       const finishUrl=new URL('./finish.html',window.location.href);
       if(launchTest)finishUrl.searchParams.set('test','');
-      window.location.href=finishUrl.href;
+      window.location.assign(finishUrl.href);
       return;
     }
     if(player.y>H+80){
