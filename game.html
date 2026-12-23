@@ -103,9 +103,9 @@
         message.textContent=messages[0];
         messageTimer=setInterval(()=>{
           i++;
-          if(i>=messages.length){clearInterval(messageTimer);return;}
+          if(i>=messages.length)i=0;
           message.textContent=messages[i];
-        },600);
+        },2200);
       }
       const labels={platforms:'Платформы',character:'Персонаж',items:'Предметы',background:'Фоны',hud:'Интерфейс'};
       const loadImage=async (key,path)=>{
@@ -162,7 +162,7 @@
             document.body.appendChild(script);
           });
           // Give the festive messages time to play even when textures are cached.
-          await new Promise(resolve=>setTimeout(resolve,Math.max(0,6600-(performance.now()-started))));
+          await new Promise(resolve=>setTimeout(resolve,Math.max(0,22000-(performance.now()-started))));
           clearInterval(messageTimer);
           main.inert=false;
           overlay.remove();
