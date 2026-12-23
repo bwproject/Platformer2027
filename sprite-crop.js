@@ -11,7 +11,7 @@
  function sources(){options($('spriteSource'),Object.keys(data.sources).map(k=>[k,k+' · '+data.sources[k]]),data.frames[group]?.source)}
  function groups(){options($('spriteGroup'),Object.keys(data.frames).map(k=>[k,k]),group)}
  function frameList(){const list=data.frames[group]?.rects||[];options($('spriteFrame'),list.map((_,i)=>[String(i),'Кадр '+(i+1)]),String(index))}
- function sync(){fields.forEach((id,i)=>$(id).value=rect?rect[i]:0);$('cropSurface').disabled=group!=='platform.ground';$('cropSurface').value=rect?.[4]??0;$('spriteName').value=group}
+ function sync(){fields.forEach((id,i)=>$(id).value=rect?rect[i]:0);$('cropSurface').disabled=group!=='platform.ground';$('cropSurface').value=rect?.[4]??0}
  function render(){
   if(!img)return;
   c.width=img.naturalWidth;c.height=img.naturalHeight;
