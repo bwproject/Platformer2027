@@ -1,4 +1,4 @@
-// Published level layout, initialized from the original game.js generation.
+// Published level layout
 window.PLATFORMER_LEVEL = {
   "version": 1,
   "platforms": [
@@ -339,40 +339,6 @@ window.PLATFORMER_LEVEL = {
       "ground": true
     },
     {
-      "x": 1365,
-      "y": 374,
-      "w": 215,
-      "h": 16,
-      "crouchRoof": true
-    },
-    {
-      "x": 5205,
-      "y": 374,
-      "w": 215,
-      "h": 16,
-      "crouchRoof": true
-    },
-    {
-      "x": 9045,
-      "y": 374,
-      "w": 215,
-      "h": 16,
-      "crouchRoof": true
-    },
-    {
-      "x": 12885,
-      "y": 374,
-      "w": 215,
-      "h": 16,
-      "crouchRoof": true
-    },
-    {
-      "x": 250,
-      "y": 390,
-      "w": 94,
-      "h": 16
-    },
-    {
       "x": 380,
       "y": 315,
       "w": 92,
@@ -403,12 +369,6 @@ window.PLATFORMER_LEVEL = {
       "h": 16
     },
     {
-      "x": 1180,
-      "y": 375,
-      "w": 100,
-      "h": 16
-    },
-    {
       "x": 1315,
       "y": 300,
       "w": 92,
@@ -436,12 +396,6 @@ window.PLATFORMER_LEVEL = {
       "x": 1515,
       "y": 87,
       "w": 104,
-      "h": 16
-    },
-    {
-      "x": 2180,
-      "y": 390,
-      "w": 96,
       "h": 16
     },
     {
@@ -508,12 +462,6 @@ window.PLATFORMER_LEVEL = {
       "x": 3435,
       "y": 75,
       "w": 104,
-      "h": 16
-    },
-    {
-      "x": 4090,
-      "y": 390,
-      "w": 94,
       "h": 16
     },
     {
@@ -691,12 +639,6 @@ window.PLATFORMER_LEVEL = {
       "h": 16
     },
     {
-      "x": 8860,
-      "y": 375,
-      "w": 100,
-      "h": 16
-    },
-    {
       "x": 8995,
       "y": 300,
       "w": 92,
@@ -835,12 +777,6 @@ window.PLATFORMER_LEVEL = {
       "h": 16
     },
     {
-      "x": 12700,
-      "y": 375,
-      "w": 100,
-      "h": 16
-    },
-    {
       "x": 12835,
       "y": 300,
       "w": 92,
@@ -967,12 +903,6 @@ window.PLATFORMER_LEVEL = {
       "h": 16
     },
     {
-      "x": 1445,
-      "y": 335,
-      "w": 150,
-      "h": 18
-    },
-    {
       "x": 1715,
       "y": 385,
       "w": 125,
@@ -1037,12 +967,6 @@ window.PLATFORMER_LEVEL = {
       "y": 380,
       "w": 115,
       "h": 16
-    },
-    {
-      "x": 5285,
-      "y": 335,
-      "w": 150,
-      "h": 18
     },
     {
       "x": 5555,
@@ -1111,12 +1035,6 @@ window.PLATFORMER_LEVEL = {
       "h": 16
     },
     {
-      "x": 9125,
-      "y": 335,
-      "w": 150,
-      "h": 18
-    },
-    {
       "x": 9395,
       "y": 385,
       "w": 125,
@@ -1159,12 +1077,6 @@ window.PLATFORMER_LEVEL = {
       "h": 18
     },
     {
-      "x": 11695,
-      "y": 380,
-      "w": 115,
-      "h": 16
-    },
-    {
       "x": 12005,
       "y": 335,
       "w": 150,
@@ -1181,12 +1093,6 @@ window.PLATFORMER_LEVEL = {
       "y": 380,
       "w": 115,
       "h": 16
-    },
-    {
-      "x": 12965,
-      "y": 335,
-      "w": 150,
-      "h": 18
     },
     {
       "x": 13235,
@@ -1225,10 +1131,32 @@ window.PLATFORMER_LEVEL = {
       "h": 18
     },
     {
-      "x": 15155,
-      "y": 385,
-      "w": 125,
-      "h": 18
+      "x": 1365,
+      "y": 374,
+      "w": 215,
+      "h": 16,
+      "crouchRoof": true
+    },
+    {
+      "x": 5205,
+      "y": 374,
+      "w": 215,
+      "h": 16,
+      "crouchRoof": true
+    },
+    {
+      "x": 9045,
+      "y": 374,
+      "w": 215,
+      "h": 16,
+      "crouchRoof": true
+    },
+    {
+      "x": 12885,
+      "y": 374,
+      "w": 215,
+      "h": 16,
+      "crouchRoof": true
     }
   ],
   "crouchZones": [
@@ -1304,449 +1232,385 @@ window.PLATFORMER_LEVEL = {
       "x": 131,
       "y": 439,
       "r": 16,
-      "phase": 0,
-      "taken": false
+      "phase": 0
     },
     {
       "x": 410,
       "y": 439,
       "r": 16,
-      "phase": 0.7,
-      "taken": false
+      "phase": 0.7
     },
     {
       "x": 571,
       "y": 319,
       "r": 16,
-      "phase": 1.4,
-      "taken": false
+      "phase": 1.4
     },
     {
       "x": 831,
       "y": 369,
       "r": 16,
-      "phase": 2.0999999999999996,
-      "taken": false
+      "phase": 2.0999999999999996
     },
     {
       "x": 1091,
       "y": 439,
       "r": 16,
-      "phase": 0.63,
-      "taken": false
+      "phase": 0.63
     },
     {
-      "x": 1370,
-      "y": 439,
+      "x": 1469,
+      "y": 353,
       "r": 16,
-      "phase": 1.33,
-      "taken": false
+      "phase": 1.33
     },
     {
-      "x": 1531,
-      "y": 319,
+      "x": 1360,
+      "y": 282,
       "r": 16,
-      "phase": 2.03,
-      "taken": false
+      "phase": 2.03
     },
     {
       "x": 1791,
       "y": 74,
       "r": 16,
-      "phase": 2.7299999999999995,
-      "taken": false
+      "phase": 2.7299999999999995
     },
     {
       "x": 2051,
       "y": 439,
       "r": 16,
-      "phase": 1.26,
-      "taken": false
+      "phase": 1.26
     },
     {
-      "x": 2330,
-      "y": 439,
+      "x": 2432,
+      "y": 421,
       "r": 16,
-      "phase": 1.96,
-      "taken": false
+      "phase": 1.96
     },
     {
       "x": 2491,
       "y": 229,
       "r": 16,
-      "phase": 2.66,
-      "taken": false
+      "phase": 2.66
     },
     {
       "x": 2751,
       "y": 369,
       "r": 16,
-      "phase": 3.3599999999999994,
-      "taken": false
+      "phase": 3.3599999999999994
     },
     {
       "x": 3011,
       "y": 439,
       "r": 16,
-      "phase": 1.8900000000000001,
-      "taken": false
+      "phase": 1.8900000000000001
     },
     {
       "x": 3290,
       "y": 439,
       "r": 16,
-      "phase": 2.59,
-      "taken": false
+      "phase": 2.59
     },
     {
       "x": 3451,
       "y": 319,
       "r": 16,
-      "phase": 3.29,
-      "taken": false
+      "phase": 3.29
     },
     {
       "x": 3711,
       "y": 79,
       "r": 16,
-      "phase": 3.9899999999999998,
-      "taken": false
+      "phase": 3.9899999999999998
     },
     {
       "x": 3971,
       "y": 439,
       "r": 16,
-      "phase": 2.52,
-      "taken": false
+      "phase": 2.52
     },
     {
       "x": 4250,
       "y": 439,
       "r": 16,
-      "phase": 3.2199999999999998,
-      "taken": false
+      "phase": 3.2199999999999998
     },
     {
       "x": 4411,
       "y": 319,
       "r": 16,
-      "phase": 3.92,
-      "taken": false
+      "phase": 3.92
     },
     {
       "x": 4671,
       "y": 369,
       "r": 16,
-      "phase": 4.619999999999999,
-      "taken": false
+      "phase": 4.619999999999999
     },
     {
       "x": 4931,
       "y": 439,
       "r": 16,
-      "phase": 3.15,
-      "taken": false
+      "phase": 3.15
     },
     {
-      "x": 5210,
-      "y": 439,
+      "x": 5314,
+      "y": 354,
       "r": 16,
-      "phase": 3.8499999999999996,
-      "taken": false
+      "phase": 3.8499999999999996
     },
     {
-      "x": 5371,
-      "y": 319,
+      "x": 5340,
+      "y": 206,
       "r": 16,
-      "phase": 4.55,
-      "taken": false
+      "phase": 4.55
     },
     {
       "x": 5631,
       "y": 74,
       "r": 16,
-      "phase": 5.25,
-      "taken": false
+      "phase": 5.25
     },
     {
       "x": 5891,
       "y": 439,
       "r": 16,
-      "phase": 3.7800000000000002,
-      "taken": false
+      "phase": 3.7800000000000002
     },
     {
       "x": 6170,
       "y": 439,
       "r": 16,
-      "phase": 4.48,
-      "taken": false
+      "phase": 4.48
     },
     {
       "x": 6331,
       "y": 229,
       "r": 16,
-      "phase": 5.18,
-      "taken": false
+      "phase": 5.18
     },
     {
       "x": 6591,
       "y": 369,
       "r": 16,
-      "phase": 5.88,
-      "taken": false
+      "phase": 5.88
     },
     {
       "x": 6851,
       "y": 439,
       "r": 16,
-      "phase": 4.41,
-      "taken": false
+      "phase": 4.41
     },
     {
       "x": 7130,
       "y": 439,
       "r": 16,
-      "phase": 5.11,
-      "taken": false
+      "phase": 5.11
     },
     {
       "x": 7291,
       "y": 319,
       "r": 16,
-      "phase": 5.8100000000000005,
-      "taken": false
+      "phase": 5.8100000000000005
     },
     {
       "x": 7551,
       "y": 79,
       "r": 16,
-      "phase": 6.51,
-      "taken": false
+      "phase": 6.51
     },
     {
       "x": 7811,
       "y": 439,
       "r": 16,
-      "phase": 5.04,
-      "taken": false
+      "phase": 5.04
     },
     {
       "x": 8090,
       "y": 439,
       "r": 16,
-      "phase": 5.74,
-      "taken": false
+      "phase": 5.74
     },
     {
       "x": 8251,
       "y": 319,
       "r": 16,
-      "phase": 6.4399999999999995,
-      "taken": false
+      "phase": 6.4399999999999995
     },
     {
       "x": 8511,
       "y": 369,
       "r": 16,
-      "phase": 7.14,
-      "taken": false
+      "phase": 7.14
     },
     {
       "x": 8771,
       "y": 439,
       "r": 16,
-      "phase": 5.67,
-      "taken": false
+      "phase": 5.67
     },
     {
-      "x": 9050,
-      "y": 439,
+      "x": 9153,
+      "y": 351,
       "r": 16,
-      "phase": 6.37,
-      "taken": false
+      "phase": 6.37
     },
     {
-      "x": 9211,
-      "y": 319,
+      "x": 9179,
+      "y": 202,
       "r": 16,
-      "phase": 7.07,
-      "taken": false
+      "phase": 7.07
     },
     {
       "x": 9471,
       "y": 74,
       "r": 16,
-      "phase": 7.77,
-      "taken": false
+      "phase": 7.77
     },
     {
       "x": 9731,
       "y": 439,
       "r": 16,
-      "phase": 6.3,
-      "taken": false
+      "phase": 6.3
     },
     {
       "x": 10010,
       "y": 439,
       "r": 16,
-      "phase": 7,
-      "taken": false
+      "phase": 7
     },
     {
       "x": 10171,
       "y": 229,
       "r": 16,
-      "phase": 7.699999999999999,
-      "taken": false
+      "phase": 7.699999999999999
     },
     {
       "x": 10431,
       "y": 369,
       "r": 16,
-      "phase": 8.399999999999999,
-      "taken": false
+      "phase": 8.399999999999999
     },
     {
       "x": 10691,
       "y": 439,
       "r": 16,
-      "phase": 6.93,
-      "taken": false
+      "phase": 6.93
     },
     {
       "x": 10970,
       "y": 439,
       "r": 16,
-      "phase": 7.63,
-      "taken": false
+      "phase": 7.63
     },
     {
       "x": 11131,
       "y": 319,
       "r": 16,
-      "phase": 8.33,
-      "taken": false
+      "phase": 8.33
     },
     {
       "x": 11391,
       "y": 79,
       "r": 16,
-      "phase": 9.03,
-      "taken": false
+      "phase": 9.03
     },
     {
       "x": 11651,
       "y": 439,
       "r": 16,
-      "phase": 7.5600000000000005,
-      "taken": false
+      "phase": 7.5600000000000005
     },
     {
       "x": 11930,
       "y": 439,
       "r": 16,
-      "phase": 8.26,
-      "taken": false
+      "phase": 8.26
     },
     {
       "x": 12091,
       "y": 319,
       "r": 16,
-      "phase": 8.96,
-      "taken": false
+      "phase": 8.96
     },
     {
       "x": 12351,
       "y": 369,
       "r": 16,
-      "phase": 9.66,
-      "taken": false
+      "phase": 9.66
     },
     {
       "x": 12611,
       "y": 439,
       "r": 16,
-      "phase": 8.19,
-      "taken": false
+      "phase": 8.19
     },
     {
-      "x": 12890,
-      "y": 439,
+      "x": 12991,
+      "y": 349,
       "r": 16,
-      "phase": 8.889999999999999,
-      "taken": false
+      "phase": 8.889999999999999
     },
     {
-      "x": 13051,
-      "y": 319,
+      "x": 13021,
+      "y": 206,
       "r": 16,
-      "phase": 9.59,
-      "taken": false
+      "phase": 9.59
     },
     {
       "x": 13311,
       "y": 74,
       "r": 16,
-      "phase": 10.29,
-      "taken": false
+      "phase": 10.29
     },
     {
       "x": 13571,
       "y": 439,
       "r": 16,
-      "phase": 8.82,
-      "taken": false
+      "phase": 8.82
     },
     {
       "x": 13850,
       "y": 439,
       "r": 16,
-      "phase": 9.52,
-      "taken": false
+      "phase": 9.52
     },
     {
       "x": 14011,
       "y": 229,
       "r": 16,
-      "phase": 10.22,
-      "taken": false
+      "phase": 10.22
     },
     {
       "x": 14271,
       "y": 369,
       "r": 16,
-      "phase": 10.92,
-      "taken": false
+      "phase": 10.92
     },
     {
       "x": 14531,
       "y": 439,
       "r": 16,
-      "phase": 9.45,
-      "taken": false
+      "phase": 9.45
     },
     {
       "x": 14810,
       "y": 439,
       "r": 16,
-      "phase": 10.149999999999999,
-      "taken": false
+      "phase": 10.149999999999999
     },
     {
       "x": 14971,
       "y": 319,
       "r": 16,
-      "phase": 10.85,
-      "taken": false
+      "phase": 10.85
     },
     {
-      "x": 15231,
-      "y": 79,
+      "x": 15071,
+      "y": 135,
       "r": 16,
-      "phase": 11.549999999999999,
-      "taken": false
+      "phase": 11.549999999999999
     }
   ],
   "energyCans": [
@@ -1755,32 +1619,28 @@ window.PLATFORMER_LEVEL = {
       "y": 418.5,
       "w": 32,
       "h": 34,
-      "phase": 0,
-      "taken": false
+      "phase": 0
     },
     {
       "x": 5296.5,
       "y": 418.5,
       "w": 32,
       "h": 34,
-      "phase": 0.9,
-      "taken": false
+      "phase": 0.9
     },
     {
       "x": 9136.5,
       "y": 418.5,
       "w": 32,
       "h": 34,
-      "phase": 1.8,
-      "taken": false
+      "phase": 1.8
     },
     {
       "x": 12976.5,
       "y": 418.5,
       "w": 32,
       "h": 34,
-      "phase": 2.7,
-      "taken": false
+      "phase": 2.7
     }
   ],
   "kinderEggs": [
@@ -1789,64 +1649,56 @@ window.PLATFORMER_LEVEL = {
       "y": 17,
       "w": 54,
       "h": 78,
-      "phase": 0,
-      "taken": false
+      "phase": 0
     },
     {
       "x": 2763,
       "y": 22,
       "w": 54,
       "h": 78,
-      "phase": 0.7,
-      "taken": false
+      "phase": 0.7
     },
     {
       "x": 4658,
       "y": 17,
       "w": 54,
       "h": 78,
-      "phase": 1.4,
-      "taken": false
+      "phase": 1.4
     },
     {
       "x": 6603,
       "y": 22,
       "w": 54,
       "h": 78,
-      "phase": 2.0999999999999996,
-      "taken": false
+      "phase": 2.0999999999999996
     },
     {
       "x": 8498,
       "y": 17,
       "w": 54,
       "h": 78,
-      "phase": 2.8,
-      "taken": false
+      "phase": 2.8
     },
     {
       "x": 10443,
       "y": 22,
       "w": 54,
       "h": 78,
-      "phase": 3.5,
-      "taken": false
+      "phase": 3.5
     },
     {
       "x": 12338,
       "y": 17,
       "w": 54,
       "h": 78,
-      "phase": 4.199999999999999,
-      "taken": false
+      "phase": 4.199999999999999
     },
     {
       "x": 14283,
       "y": 22,
       "w": 54,
       "h": 78,
-      "phase": 4.8999999999999995,
-      "taken": false
+      "phase": 4.8999999999999995
     }
   ]
 };
