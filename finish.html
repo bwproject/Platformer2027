@@ -199,8 +199,9 @@
         draw("finishGem", 500, 130, 650, 650);
       };
       sheet.src = "assets/items/7B8BF6E9-94E4-47AA-B3D0-D08543F36B0C.png?v=20261222-2";
+      const testMode = query.has("test") || (() => { try { return sessionStorage.getItem("platformer-test-mode") === "1"; } catch (_) { return false; } })();
       document.querySelector("#againButton").addEventListener("click", () => {
-        location.href = "index.html" + (query.has("test") ? "?test" : "");
+        location.assign("index.html" + (testMode ? "?test" : ""));
       });
     })();
   </script>
