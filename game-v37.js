@@ -27,6 +27,53 @@
   const energyCount=document.querySelector('#energyCount');
   const eggCount=document.querySelector('#eggCount');
   const progressFill=document.querySelector('#progressFill'),levelName=document.querySelector('#levelName');
+  // Winter atlas: source rectangles are in the original 1536 × 1024 PNG.
+  const winterAtlas=new Image();
+  winterAtlas.src='assets/platform/DB789BFE-42B6-43D6-B6CD-3270FCF7E9D7.png';
+  const winterGround=[
+    [64,0,668,134,85],[844,0,650,134,85],
+    [62,290,657,110,350],[840,290,650,110,350],
+    [58,550,660,105,609],[832,550,653,105,609]
+  ];
+  const winterIce=[
+    [78,138,159,68],[251,141,137,63],[401,149,114,55],[526,151,87,48],
+    [854,138,160,68],[1021,141,137,63],[1170,149,116,55],[1301,151,87,48],
+    [78,401,159,64],[252,402,137,61],[402,405,114,55],[527,406,86,48],
+    [853,401,159,64],[1022,402,137,61],[1171,405,114,55],[1295,406,88,48]
+  ];
+  const winterPassages=[
+    [59,205,202,84],[279,205,207,84],[502,205,217,84],
+    [840,205,202,84],[1057,205,205,84],[1273,205,209,84],
+    [59,464,204,82],[279,464,207,82],[496,464,220,82],
+    [840,464,202,82],[1057,464,205,82],[1273,464,209,82],
+    [55,732,208,82],[278,732,207,82],[497,732,219,82],
+    [836,732,205,82],[1056,732,206,82],[1272,732,208,82],
+    [55,883,208,90],[278,883,207,90],[497,883,219,90],
+    [836,883,205,90],[1056,883,206,90],[1272,883,208,90]
+  ];
+  function winterReady(){return winterAtlas.complete&&winterAtlas.naturalWidth>0}
+  function winterIndex(x,n){return Math.abs(Math.floor(x/960))%n}
+  function drawWinterGround(p){
+    const [sx,sy,sw,sh,surface]=winterGround[winterIndex(p.x,winterGround.length)];
+    const split=surface-sy;
+    const body=sh-split;
+    // The snow line is aligned to the collision surface; rock fills the bottom.
+    ctx.drawImage(winterAtlas,sx, surface,sw,body,p.x,p.y,p.w,p.h);
+    const scale=p.w/sw;
+    ctx.drawImage(winterAtlas,sx,sy,sw,split,p.x,p.y-split*scale,p.w,split*scale);
+  }
+  function drawWinterIce(p){
+    const [sx,sy,sw,sh]=winterIce[winterIndex(p.x,winterIce.length)];
+    ctx.save();ctx.globalAlpha=.72;
+    // Top of the ice sprite corresponds to the platform's collision surface.
+    const height=Math.max(p.h*2.7,p.w*sh/sw);
+    ctx.drawImage(winterAtlas,sx,sy,sw,sh,p.x,p.y-2,p.w,height);
+    ctx.restore();
+  }
+  function drawWinterPassage(z){
+    const [sx,sy,sw,sh]=winterPassages[winterIndex(z.x,winterPassages.length)];
+    ctx.drawImage(winterAtlas,sx,sy,sw,sh,z.x,370,z.w,85);
+  }
   const W=960,H=540,keys={left:false,right:false,crouch:false,jump:false};
   const soundButton=document.querySelector('#soundButton');
   const sounds={
@@ -422,6 +469,7 @@
       ctx.fillStyle='#8eb9c4';ctx.fillRect(pitX,455,3,13);ctx.fillRect(pitX+pitW-3,455,3,13);
     }
     platforms.forEach(p=>{
+      if(winterReady()){if(p.crouchRoof)return;if(p.ground)drawWinterGround(p);else drawWinterIce(p);return;}
       if(p.ground){
         // Keep the snowy floor readable while allowing the district artwork to remain visible through it.
         ctx.fillStyle='rgba(23,45,58,.68)';ctx.fillRect(p.x,p.y,p.w,p.h);
@@ -449,6 +497,7 @@
     });
     // High-contrast low tunnel: the overhead beam and side supports make the crouch-only passage obvious.
     crouchZones.forEach(z=>{
+      if(winterReady()){drawWinterPassage(z);return;}
       ctx.save();
       ctx.fillStyle='rgba(8,24,39,.28)';ctx.fillRect(z.x,415,z.w,40);
       roundedRect(z.x,374,z.w,42,8,'#243b43');
@@ -460,6 +509,7 @@
       ctx.restore();
     });
     jumpBlocks.forEach(b=>{
+      if(winterReady()){drawWinterIce(b);return;}
       roundedRect(b.x,b.y,b.w,b.h,8,'#e8f4ed');
       roundedRect(b.x+4,b.y+5,b.w-8,8,4,'#b9d9cf');
     });
