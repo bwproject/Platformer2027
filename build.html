@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Build — редактор уровня</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101827;color:#e8f4ff;font:15px system-ui,sans-serif}main{max-width:1500px;margin:auto;padding:16px}h1{margin:0 0 8px}p{color:#b6c8d7}button,select,input{font:inherit;color:inherit;background:#203349;border:1px solid #476078;border-radius:8px;padding:9px}button{cursor:pointer}button:hover{background:#304b63}button.primary{background:#b9f36b;color:#142330;font-weight:bold}a{color:#b9f36b}.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}.viewport{position:relative;width:100%;aspect-ratio:16/9;background:#080e18;overflow:hidden;border:1px solid #476078;touch-action:none}iframe{width:100%;height:100%;border:0;pointer-events:none}.overlay{position:absolute;inset:0;cursor:crosshair;touch-action:none}.fields{display:flex;gap:10px;flex-wrap:wrap}label{display:flex;flex-direction:column;gap:4px}input[type=number]{width:90px}input[type=range]{width:min(380px,55vw)}#status{color:#b9f36b}small{color:#b6c8d7}
+</style></head><body><main>
+<h1>Build · редактор уровня</h1><p>Выбери объект на сцене и перетащи его. Голубые рамки — объекты, жёлтая — выбранный. Координаты в логической сетке 960 × 540 на локацию.</p>
+<div class="tools"><button id="prev">← Локация</button><input id="scene" type="range" min="0" max="15" value="0"><button id="next">Локация →</button><strong id="sceneLabel"></strong></div>
+<div class="viewport" id="viewport"><iframe id="game" src="game.html?test&amp;build" title="Редактор игрового поля"></iframe><div class="overlay" id="overlay"></div></div>
+<div class="tools"><label>Режим<select id="mode"><option value="select">Выбор и перемещение</option><option value="platforms">Добавить платформу</option><option value="ground">Добавить землю</option><option value="crouchZones">Добавить низкий проход</option><option value="jumpBlocks">Добавить сугроб</option><option value="gems">Добавить алмаз</option><option value="energyCans">Добавить адреналин</option><option value="kinderEggs">Добавить киндер</option></select></label><button id="remove">Удалить выбранный</button><button id="duplicate">Дублировать</button></div>
+<div class="fields" id="fields"><label>X<input id="x" type="number"></label><label>Y<input id="y" type="number"></label><label>Ширина<input id="w" type="number" min="1"></label><label>Высота<input id="h" type="number" min="1"></label></div>
+<div class="tools"><button class="primary" id="save">Сохранить черновик</button><button id="preview">Тестировать черновик</button><button id="export">Скачать level-layout.js</button><button id="import">Импорт JS</button><input hidden type="file" id="file" accept=".js,.json"><button id="reset">Сбросить черновик</button></div>
+<p id="status" role="status">Загрузка…</p>
+<small>Черновик хранится в этом браузере. Чтобы опубликовать для всех, замени файл level-layout.js в репозитории скачанным файлом и сделай коммит. Публикация через существующие GitHub Actions.</small>
+</main><script>
+const $=id=>document.getElementById(id), frame=$('game'), overlay=$('overlay');
+let ed=null,drag=null,mode='select';
+const key='platformer-level-draft';
+function status(s){$('status').textContent=s}
+function api(){return frame.contentWindow.PlatformerEditor}
+function selected(){const s=ed?.selected;return s&&ed.groups[s.name]?.[s.index]}
+function bounds(){const s=ed?.selected,o=selected();return o?ed.bounds(s.name,o):null}
+function fields(){
+ const o=selected(),b=bounds();
+ for(const k of ['x','y','w','h']){
+  const input=$(k);input.disabled=!o||(ed.selected.name==='crouchZones'&&(k==='y'||k==='h'));
+  input.value=b?Math.round(b[k]):'';
+ }
+}
+function setBounds(o,name,b){
+ if(name==='gems'){o.r=Math.max(2,Math.round(Math.min(b.w,b.h)/2));o.x=b.x+o.r;o.y=b.y+o.r}
+ else if(name==='crouchZones'){o.x=b.x;o.w=Math.max(20,b.w)}
+ else Object.assign(o,{x:b.x,y:b.y,w:Math.max(4,b.w),h:Math.max(4,b.h)});
+}
+function point(e){
+ const r=frame.contentDocument.querySelector('#game').getBoundingClientRect();
+ return {x:Math.round((e.clientX-r.left)*960/r.width+ed.camera),y:Math.round((e.clientY-r.top)*540/r.height)};
+}
+function clampX(x){return Math.max(0,Math.min(ed.width-1,x))}
+function scene(){if(!ed)return;let n=Number($('scene').value);ed.setCamera(n*960);$('sceneLabel').textContent='Локация '+String(n+1).padStart(2,'0')}
+frame.addEventListener('load',()=>{ed=api();if(!ed){status('Редактор не загрузился. Обнови страницу.');return}scene();fields();status('Редактор готов')});
+$('scene').oninput=scene;
+$('prev').onclick=()=>{$('scene').value=Number($('scene').value)-1;scene()};
+$('next').onclick=()=>{$('scene').value=Number($('scene').value)+1;scene()};
+$('mode').onchange=()=>{mode=$('mode').value};
+function make(type,p){
+ const x=clampX(p.x),y=Math.max(0,Math.min(530,p.y));
+ const defaults={platforms:{x,y,w:120,h:16},ground:{x,y:455,w:180,h:85,ground:true},crouchZones:{x,y:374,w:215},jumpBlocks:{x,y,w:42,h:35},gems:{x,y,r:16,phase:0},energyCans:{x,y,w:32,h:34,phase:0},kinderEggs:{x,y,w:54,h:78,phase:0}};
+ const name=type==='ground'?'platforms':type;
+ const arr=ed.groups[name];arr.push({...defaults[type],taken:false});ed.selected={name,index:arr.length-1};fields();
+}
+overlay.addEventListener('pointerdown',e=>{
+ if(!ed)return;const p=point(e);
+ if(mode!=='select'){make(mode,p);$('mode').value='select';mode='select';return}
+ let hit=null;
+ for(const [name,arr] of Object.entries(ed.groups)){
+  arr.forEach((o,index)=>{const b=ed.bounds(name,o);if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h)hit={name,index}});
+ }
+ ed.selected=hit;fields();
+ if(hit){drag={p,b:{...bounds()}};overlay.setPointerCapture(e.pointerId)}
+});
+overlay.addEventListener('pointermove',e=>{
+ if(!drag||!selected())return;const p=point(e),b=drag.b;
+ setBounds(selected(),ed.selected.name,{...b,x:Math.max(0,Math.min(ed.width-b.w,b.x+p.x-drag.p.x)),y:Math.max(0,Math.min(530,b.y+p.y-drag.p.y))});fields();
+});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>overlay.addEventListener(ev,()=>drag=null));
+for(const k of ['x','y','w','h'])$(k).onchange=()=>{
+ const o=selected(),b=bounds();if(!o||!b||!Number.isFinite(Number($(k).value)))return;
+ b[k]=Number($(k).value);setBounds(o,ed.selected.name,b);fields();
+};
+$('remove').onclick=()=>{if(!selected())return;const s=ed.selected;ed.groups[s.name].splice(s.index,1);ed.selected=null;fields()};
+$('duplicate').onclick=()=>{if(!selected())return;const s=ed.selected,a=ed.groups[s.name];a.push({...selected(),x:selected().x+25});ed.selected={name:s.name,index:a.length-1};fields()};
+function save(){if(!ed)return false;try{localStorage.setItem(key,JSON.stringify(ed.snapshot()));status('Черновик сохранён в браузере');return true}catch(e){status('Не удалось сохранить: '+e.message);return false}}
+$('save').onclick=save;
+$('preview').onclick=()=>{if(save())window.open('game.html?test&draft','_blank')};
+$('export').onclick=()=>{if(!ed)return;const data='// Published level layout\nwindow.PLATFORMER_LEVEL = '+JSON.stringify(ed.snapshot(),null,2)+';\n';const url=URL.createObjectURL(new Blob([data],{type:'text/javascript'}));const a=document.createElement('a');a.href=url;a.download='level-layout.js';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('Файл подготовлен. Замени level-layout.js в GitHub.');};
+$('reset').onclick=()=>{if(confirm('Удалить локальный черновик и загрузить опубликованный уровень?')){localStorage.removeItem(key);frame.src='game.html?test&build&reload='+Date.now()}};
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{
+ const f=e.target.files[0];if(!f)return;const t=await f.text();
+ const match=t.match(/window\.PLATFORMER_LEVEL\s*=\s*([\s\S]*);\s*$/);
+ const data=JSON.parse(match?match[1]:t);
+ if(data.version!==1||!ed||Object.keys(ed.groups).some(k=>!Array.isArray(data[k])))throw Error('Неверный формат');
+ localStorage.setItem(key,JSON.stringify(data));frame.src='game.html?test&build&reload='+Date.now();status('Импортирован черновик');
+ }catch(err){status('Ошибка импорта: '+err.message)}e.target.value='';};
+</script></body></html>
