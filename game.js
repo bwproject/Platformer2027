@@ -1,4 +1,16 @@
 (() => {
+  function showFatalError(message) {
+    let panel=document.querySelector('#gameFatalError');
+    if(!panel){
+      panel=document.createElement('pre');
+      panel.id='gameFatalError';
+      panel.style.cssText='position:fixed;z-index:2147483647;inset:12px;padding:18px;overflow:auto;white-space:pre-wrap;background:#260d16;color:#fff;font:14px/1.5 monospace;border:2px solid #ff647c;border-radius:12px';
+      (document.body||document.documentElement).appendChild(panel);
+    }
+    panel.textContent='ОШИБКА ЗАПУСКА ИГРЫ\\n'+String(message);
+  }
+  window.addEventListener('error',event=>showFatalError(event.message||event.error||'Неизвестная ошибка JavaScript'));
+  window.addEventListener('unhandledrejection',event=>showFatalError(event.reason||'Необработанная ошибка Promise'));
   const launchTest=new URLSearchParams(window.location.search).has('test');
   const launchDeadline=Date.UTC(2026,11,31,18,59,0);
   if(!launchTest&&Date.now()<launchDeadline){window.location.replace('index.html');return;}
@@ -213,7 +225,7 @@
     });
   });
   const spawn={x:75,y:403};
-  let player,collected,gameState='playing',lastTime=0,elapsed=0,best=Number(localStorage.getItem('platformer-best')||0),finishing=false;
+  let player,collected,gameState='playing',lastTime=0,elapsed=0,best=(()=>{try{return Number(localStorage.getItem('platformer-best')||0)}catch(_){return 0}})(),finishing=false;
   const maxHealth=6,maxMana=100,mana=100;
   let health=maxHealth;
   let energyDrinks=0,kinderCollected=0;
