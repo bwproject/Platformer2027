@@ -68,22 +68,81 @@
   Object.values(sounds).forEach(audio=>{audio.preload='auto';audio.volume=.55});
   sounds.footsteps.loop=true;sounds.footsteps.volume=.28;
   let soundEnabled=window.PlatformerMusic?.isEnabled()??true,audioUnlocked=false;
-  function unlockAudio(){audioUnlocked=true;window.PlatformerMusic?.unlock()}
+  let fx=null, wind=null, snow=null, lastStep=0, stepIndex=0, surface=null;
+  function audioContext(){
+    if(!fx){const C=window.AudioContext||window.webkitAudioContext;if(C)fx=new C()}
+    if(fx&&fx.state==='suspended')fx.resume().catch(()=>{});
+    return fx;
+  }
+  function noiseBuffer(ctx,seconds){
+    const b=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*seconds),ctx.sampleRate);
+    const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    return b;
+  }
+  function tone(freq,end,duration,volume,type='sine',delay=0){
+    const c=audioContext();if(!c)return;
+    const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();
+    o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),t+duration);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+    o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+duration+.02);
+  }
+  function burst(freq,duration,volume,type='lowpass'){
+    const c=audioContext();if(!c)return;
+    const t=c.currentTime,n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+    n.buffer=noiseBuffer(c,duration);f.type=type;f.frequency.value=freq;
+    g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+    n.connect(f);f.connect(g);g.connect(c.destination);n.start(t);n.stop(t+duration);
+  }
+  function ambience(){
+    const c=audioContext();if(!c||wind)return;
+    const b=noiseBuffer(c,4);
+    function layer(freq,type){
+      const n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+      n.buffer=b;n.loop=true;f.type=type;f.frequency.value=freq;g.gain.value=0;
+      n.connect(f);f.connect(g);g.connect(c.destination);n.start();return {n,g};
+    }
+    wind=layer(450,'lowpass');snow=layer(2200,'highpass');
+  }
+  function ambientLevel(high,active){
+    if(!fx)return;
+    const t=fx.currentTime;
+    if(wind)wind.g.gain.setTargetAtTime(active?(high?.19:.045):0,t,.3);
+    if(snow)snow.g.gain.setTargetAtTime(active?.018:0,t,.3);
+  }
+  function unlockAudio(){audioUnlocked=true;window.PlatformerMusic?.unlock();ambience()}
   function playSound(name){
     if(!soundEnabled||!audioUnlocked)return;
+    if(name==='fall'){tone(520,95,.65,.16,'triangle');return}
+    if(name==='life'){tone(190,75,.38,.18,'square');burst(500,.2,.1);return}
+    if(name==='jump'){tone(260,620,.16,.13,'triangle');burst(900,.1,.07);return}
     const audio=sounds[name];if(!audio)return;
     audio.pause();audio.currentTime=0;
     const playback=audio.play();if(playback?.catch)playback.catch(()=>{});
   }
-  function stopFootsteps(){
-    const audio=sounds.footsteps;
-    if(!audio.paused){audio.pause();audio.currentTime=0}
-  }
+  function stopFootsteps(){ambientLevel(false,false);surface=null;lastStep=0}
   function updateFootsteps(){
-    const audio=sounds.footsteps;
-    const shouldPlay=soundEnabled&&audioUnlocked&&gameState==='playing'&&player&&player.onGround&&Math.abs(player.vx)>25;
-    if(shouldPlay&&audio.paused){const playback=audio.play();if(playback?.catch)playback.catch(()=>{})}
-    else if(!shouldPlay&&!audio.paused)stopFootsteps();
+    const active=soundEnabled&&audioUnlocked&&gameState==='playing'&&player;
+    if(!active){stopFootsteps();return}
+    ambientLevel(player.y<160,true);
+    const moving=player.onGround&&Math.abs(player.vx)>25;
+    if(!moving){lastStep=0;return}
+    const now=fx?.currentTime||0;
+    if(now<lastStep)return;
+    const p=platforms.find(p=>player.x+player.w>p.x&&player.x<p.x+p.w&&Math.abs(player.y+player.h-p.y)<3);
+    const kind=player.crouching?'crawl':p?.crouchRoof?'pipe':p?.ground?'snow':'ice';
+    stepIndex++;
+    if(kind==='snow'){burst(850,.15,.22);tone(90,55,.09,.08)}
+    else if(kind==='crawl'){burst(520,.24,.14);tone(100,65,.13,.06)}
+    else if(kind==='pipe'){tone(260,130,.13,.12,'triangle');burst(1400,.07,.07)}
+    else {burst(2400,.1,.12,'highpass');tone(750,430,.09,.07)}
+    lastStep=now+(kind==='crawl'?.42:.27)+(stepIndex%2)*.025;
+  }
+  function landingSound(p){
+    if(!soundEnabled||!audioUnlocked)return;
+    if(p?.crouchRoof){tone(190,70,.23,.19,'triangle');burst(1600,.14,.12)}
+    else if(p?.ground){burst(650,.22,.25);tone(85,45,.15,.12)}
+    else if(p?.snowBlock){burst(900,.18,.18);tone(130,65,.12,.1)}
+    else {burst(3000,.16,.17,'highpass');tone(620,220,.19,.12,'triangle')}
   }
   window.addEventListener('pointerdown',unlockAudio,{once:true});
   window.addEventListener('keydown',unlockAudio,{once:true});
@@ -335,18 +394,20 @@
     player.walk+=Math.abs(player.vx)*dt*.035;player.animTime+=dt;
     if(keys.jump&&player.onGround&&!crouch){player.vy=-570;player.onGround=false;keys.jump=false;playSound('jump')}
     player.vy=Math.min(player.vy+1500*dt,850);
+    const wasGrounded=player.onGround;let landedOn=null;
     const oldY=player.y;player.x=Math.max(0,Math.min(world.width-player.w,player.x+player.vx*dt));
     player.y+=player.vy*dt;player.onGround=false;
-    for(const p of platforms)if(player.x+player.w>p.x&&player.x<p.x+p.w&&oldY+player.h<=p.y+8&&player.y+player.h>=p.y&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.onGround=true}
+    for(const p of platforms)if(player.x+player.w>p.x&&player.x<p.x+p.w&&oldY+player.h<=p.y+8&&player.y+player.h>=p.y&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.onGround=true;landedOn=p}
     // Snowdrifts block ground movement but can be cleared with a jump.
     for(const b of jumpBlocks){
       if(overlap(player,b)){
         if(player.vy<0)continue;
-        if(oldY+player.h<=b.y+10){player.y=b.y-player.h;player.vy=0;player.onGround=true}
+        if(oldY+player.h<=b.y+10){player.y=b.y-player.h;player.vy=0;player.onGround=true;landedOn={snowBlock:true}}
         else if(player.x+player.w/2<b.x+b.w/2)player.x=b.x-player.w;
         else player.x=b.x+b.w;
       }
     }
+    if(!wasGrounded&&player.onGround)landingSound(landedOn);
     for(const gem of gems)if(!gem.taken&&overlap(player,{x:gem.x-gem.r,y:gem.y-gem.r,w:gem.r*2,h:gem.r*2})){gem.taken=true;collected++;playSound('diamond');updateHud()}
     for(const can of energyCans)if(!can.taken&&overlap(player,{x:can.x-8,y:can.y-8,w:can.w+16,h:can.h+16})){can.taken=true;energyDrinks++;playSound('adrenaline');updateHud()}
     for(const egg of kinderEggs){
@@ -381,6 +442,7 @@
     }
     if(player.y>H+80){
       const fallenScene=Math.max(0,Math.min(sceneCount-1,Math.floor(player.x/sceneWidth)));
+      playSound('fall');playSound('life');
       health=Math.max(0,health-1);
       if(health<=0){
         // Losing all six hearts restarts the entire adventure from the first district.
