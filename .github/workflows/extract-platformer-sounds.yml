@@ -1,0 +1,42 @@
+name: Extract platformer sounds
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'sound/platformer_sounds.zip'
+      - '.github/workflows/extract-platformer-sounds.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Extract MP3 files
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          dest = Path('sounds')
+          dest.mkdir(exist_ok=True)
+          with ZipFile('sound/platformer_sounds.zip') as archive:
+              for item in archive.infolist():
+                  name = PurePosixPath(item.filename).name
+                  if item.is_dir() or not name.lower().endswith('.mp3'):
+                      continue
+                  target = dest / name
+                  target.write_bytes(archive.read(item))
+                  print('Extracted', name)
+          PY
+      - name: Commit extracted sounds
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sounds/
+          if ! git diff --cached --quiet; then
+            git commit -m "Add extracted platformer MP3 sounds"
+            git push origin HEAD:main
+          fi
