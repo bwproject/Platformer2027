@@ -29,28 +29,10 @@
   const progressFill=document.querySelector('#progressFill'),levelName=document.querySelector('#levelName');
   // Winter atlas: source rectangles are in the original 1536 × 1024 PNG.
   const winterAtlas=new Image();
-  winterAtlas.src='assets/platform/DB789BFE-42B6-43D6-B6CD-3270FCF7E9D7.png';
-  const winterGround=[
-    [64,0,668,134,85],[844,0,650,134,85],
-    [62,290,657,110,350],[840,290,650,110,350],
-    [58,550,660,105,609],[832,550,653,105,609]
-  ];
-  const winterIce=[
-    [78,138,159,68],[251,141,137,63],[401,149,114,55],[526,151,87,48],
-    [854,138,160,68],[1021,141,137,63],[1170,149,116,55],[1301,151,87,48],
-    [78,401,159,64],[252,402,137,61],[402,405,114,55],[527,406,86,48],
-    [853,401,159,64],[1022,402,137,61],[1171,405,114,55],[1295,406,88,48]
-  ];
-  const winterPassages=[
-    [59,205,202,84],[279,205,207,84],[502,205,217,84],
-    [840,205,202,84],[1057,205,205,84],[1273,205,209,84],
-    [59,464,204,82],[279,464,207,82],[496,464,220,82],
-    [840,464,202,82],[1057,464,205,82],[1273,464,209,82],
-    [55,732,208,82],[278,732,207,82],[497,732,219,82],
-    [836,732,205,82],[1056,732,206,82],[1272,732,208,82],
-    [55,883,208,90],[278,883,207,90],[497,883,219,90],
-    [836,883,205,90],[1056,883,206,90],[1272,883,208,90]
-  ];
+  winterAtlas.src=window.PLATFORMER_SPRITES.sources.platforms;
+  const spriteLayout=window.PLATFORMER_SPRITES;
+  const spriteFrames=(key)=>spriteLayout.frames[key].rects;
+  const winterGround=spriteFrames('platform.ground'),winterIce=spriteFrames('platform.ice'),winterPassages=spriteFrames('platform.crawl');
   function winterReady(){return winterAtlas.complete&&winterAtlas.naturalWidth>0}
   function winterIndex(x,n){return Math.abs(Math.floor(x/960))%n}
   function drawWinterGround(p){
@@ -115,13 +97,13 @@
     'АКАДЕМИЧЕСКИЙ · ПАРК','АКАДЕМИЧЕСКИЙ · ЖИЛОЙ КВАРТАЛ','АКАДЕМИЧЕСКИЙ · ТОРГОВЫЙ КВАРТАЛ','НОВЫЕ ВЫСОТКИ'
   ];
   // New background atlas: 4 columns × 4 rows; all 16 frames are equal-sized.
-  const sceneCrops=Array.from({length:sceneCount},(_,i)=>[i%4,Math.floor(i/4)]);
+  const sceneCrops=spriteFrames('background.scene');
   // Pixel-art HUD atlas: the empty frames and the filled hearts/mana are parts of one image.
   const hudSheet=new Image();
-  hudSheet.src='assets/hud/BF607DAB-70C1-47C1-BDE0-94C08EA2AEBD.png';
+  hudSheet.src=spriteLayout.sources.hud;
   const HUD={x:14,y:12,w:360};
   const itemsSheet=new Image();
-  itemsSheet.src='assets/items/7B8BF6E9-94E4-47AA-B3D0-D08543F36B0C.png';
+  itemsSheet.src=spriteLayout.sources.items;
   let processedItems=null;
   itemsSheet.onload=()=>{
     const off=document.createElement('canvas');off.width=itemsSheet.naturalWidth;off.height=itemsSheet.naturalHeight;
@@ -137,17 +119,12 @@
     ox.putImageData(image,0,0);processedItems=off;
   };
   const backgroundSheet=new Image();
-  backgroundSheet.src='assets/background/7680x4320.png?v=20261222-01';
+  backgroundSheet.src=spriteLayout.sources.background;
   backgroundSheet.onload=()=>{};
   // Original character sheet is cropped at runtime; no external sprite pack is required.
   const sprite=new Image();
-  sprite.src='assets/A751C689-49E6-4655-AB2D-4C4022B989CD.png';
-  const frames={
-    idle:[[21,57,134,243],[158,57,129,243],[295,57,129,243],[427,57,129,243]],
-    run:[[576,74,152,226],[729,72,139,228],[870,74,135,230],[1009,76,135,226],[1144,76,140,225],[1286,74,143,228]],
-    action:[[32,421,142,199],[186,369,143,227],[339,348,145,180],[498,381,155,221],[716,357,160,200],[903,389,156,230],[1083,440,156,181],[1257,405,146,216]],
-    crouch:[[81,697,187,249],[315,713,172,233]]
-  };
+  sprite.src=spriteLayout.sources.character;
+  const frames=Object.fromEntries(['idle','run','action','crouch'].map(k=>[k,spriteFrames('character.'+k)]));
   let processedSprite=null;
   sprite.onload=()=>{
     const off=document.createElement('canvas');off.width=sprite.naturalWidth;off.height=sprite.naturalHeight;
@@ -424,7 +401,7 @@
     if(!backgroundSheet.complete||!backgroundSheet.naturalWidth){drawFallbackBackground();return}
     const first=Math.max(0,Math.floor(world.camera/sceneWidth));
     const last=Math.min(sceneCount-1,Math.floor((world.camera+W)/sceneWidth));
-    const cellW=backgroundSheet.naturalWidth/4,cellH=backgroundSheet.naturalHeight/4;
+
     // Each atlas cell is 1920×1080. Draw directly into the 1920×1080
     // backing buffer in physical pixels, independent of the gameplay transform.
     // This prevents a second scaling pass and keeps adjacent districts pixel-aligned.
@@ -432,10 +409,10 @@
     ctx.setTransform(1,0,0,1,0,0);
     ctx.imageSmoothingEnabled=false;
     for(let i=first;i<=last;i++){
-      const [col,row]=sceneCrops[i];
+      const [sx,sy,sw,sh]=sceneCrops[i];
       const destinationX=Math.round((i*sceneWidth-world.camera)*RENDER_SCALE);
       ctx.drawImage(backgroundSheet,
-        col*cellW,row*cellH,cellW,cellH,
+        sx,sy,sw,sh,
         destinationX,0,sceneWidth*RENDER_SCALE,canvas.height);
     }
     ctx.restore();
@@ -513,9 +490,9 @@
       roundedRect(b.x,b.y,b.w,b.h,8,'#e8f4ed');
       roundedRect(b.x+4,b.y+5,b.w-8,8,4,'#b9d9cf');
     });
-    gems.forEach(g=>{if(g.taken)return;ctx.save();ctx.translate(g.x,g.y+Math.sin(elapsed*3+g.phase)*5);ctx.shadowColor='#62aaff';ctx.shadowBlur=18;if(processedItems){ctx.drawImage(processedItems,500,130,650,650,-23,-23,46,46)}else{ctx.fillStyle='#c9eaff';ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(13,0);ctx.lineTo(0,16);ctx.lineTo(-13,0);ctx.closePath();ctx.fill()}ctx.restore()});
-    energyCans.forEach(can=>{if(can.taken)return;ctx.save();ctx.translate(can.x+can.w/2,can.y+can.h/2+Math.sin(elapsed*3+can.phase)*4);ctx.shadowColor='#ffb52e';ctx.shadowBlur=18;if(processedItems)ctx.drawImage(processedItems,65,55,405,770,-can.w/2,-can.h/2,can.w,can.h);else{roundedRect(-12,-27,24,54,5,'#171b2a');roundedRect(-10,-25,20,6,2,'#e6a62e')}ctx.restore()});
-    kinderEggs.forEach(egg=>{if(egg.taken)return;ctx.save();ctx.translate(egg.x+egg.w/2,egg.y+egg.h/2+Math.sin(elapsed*2.5+egg.phase)*4);ctx.shadowColor='#ff69d4';ctx.shadowBlur=18;if(processedItems)ctx.drawImage(processedItems,1170,55,560,760,-egg.w/2,-egg.h/2,egg.w,egg.h);else{ctx.fillStyle='#ff72d2';ctx.beginPath();ctx.ellipse(0,0,egg.w/2,egg.h/2,0,0,Math.PI*2);ctx.fill()}ctx.restore()});
+    gems.forEach(g=>{if(g.taken)return;ctx.save();ctx.translate(g.x,g.y+Math.sin(elapsed*3+g.phase)*5);ctx.shadowColor='#62aaff';ctx.shadowBlur=18;if(processedItems){ctx.drawImage(processedItems,...spriteFrames('item.diamond')[0],-23,-23,46,46)}else{ctx.fillStyle='#c9eaff';ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(13,0);ctx.lineTo(0,16);ctx.lineTo(-13,0);ctx.closePath();ctx.fill()}ctx.restore()});
+    energyCans.forEach(can=>{if(can.taken)return;ctx.save();ctx.translate(can.x+can.w/2,can.y+can.h/2+Math.sin(elapsed*3+can.phase)*4);ctx.shadowColor='#ffb52e';ctx.shadowBlur=18;if(processedItems)ctx.drawImage(processedItems,...spriteFrames('item.adrenaline')[0],-can.w/2,-can.h/2,can.w,can.h);else{roundedRect(-12,-27,24,54,5,'#171b2a');roundedRect(-10,-25,20,6,2,'#e6a62e')}ctx.restore()});
+    kinderEggs.forEach(egg=>{if(egg.taken)return;ctx.save();ctx.translate(egg.x+egg.w/2,egg.y+egg.h/2+Math.sin(elapsed*2.5+egg.phase)*4);ctx.shadowColor='#ff69d4';ctx.shadowBlur=18;if(processedItems)ctx.drawImage(processedItems,...spriteFrames('item.kinder')[0],-egg.w/2,-egg.h/2,egg.w,egg.h);else{ctx.fillStyle='#ff72d2';ctx.beginPath();ctx.ellipse(0,0,egg.w/2,egg.h/2,0,0,Math.PI*2);ctx.fill()}ctx.restore()});
     drawCharacter();
     ctx.fillStyle='#e7f2e9';ctx.fillRect(world.width-75,310,5,145);ctx.fillStyle='#b9f36b';ctx.beginPath();ctx.moveTo(world.width-70,312);ctx.lineTo(world.width-20,326);ctx.lineTo(world.width-70,345);ctx.closePath();ctx.fill();
     ctx.restore();
