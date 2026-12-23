@@ -333,6 +333,10 @@
   <script>
     (() => {
       const test = new URLSearchParams(location.search).has('test');
+      try {
+        if (test) sessionStorage.setItem('platformer-test-mode', '1');
+        else sessionStorage.removeItem('platformer-test-mode');
+      } catch (_) {}
       const target = Date.UTC(2026, 11, 31, 18, 59, 0);
       const btn = document.querySelector('#beginButton');
       const clock = document.querySelector('#countdown');
@@ -364,7 +368,8 @@
       tick();
       setInterval(tick, 250);
       btn.addEventListener('click', () => {
-        if (!btn.disabled) location.href = 'intro.html' + (test ? '?test' : '');
+        if (!btn.disabled) if (test) { try { sessionStorage.setItem('platformer-test-mode', '1'); } catch (_) {} }
+        location.assign('intro.html' + (test ? '?test' : ''));
       });
     })();
   </script>
