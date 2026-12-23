@@ -28,6 +28,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101827">
   <title>Для тебя, Лиза ❤️</title>
+  <link rel="preload" as="image" href="assets/items/item-sprites.png?v=20261222-1">
   <link rel="stylesheet" href="style.css?v=20261223-2">
   <style>
     html {
@@ -138,6 +139,7 @@
       object-fit: contain;
       filter: drop-shadow(0 8px 14px rgba(0,0,0,.35));
     }
+    .collectibles-showcase:not(.is-ready) canvas { visibility: hidden; }
     .collectible-item.gem canvas { height: 94px; }
     .intro-page .story-card {
       margin: 0 auto;
@@ -233,6 +235,7 @@
       drawItem("energyCanArt", 65, 55, 405, 770);
       drawItem("kinderArt", 1170, 55, 560, 760);
       drawItem("gemArt", 500, 130, 650, 650);
+      document.querySelector(".collectibles-showcase").classList.add("is-ready");
     };
     itemSheet.src = "assets/items/item-sprites.png?v=20261222-1";
 
