@@ -35,6 +35,42 @@
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
     }
+    #textureLoader .loader-orbit {
+      width: 76px; height: 76px; margin: 0 auto 22px;
+      position: relative; display: grid; place-items: center;
+    }
+    #textureLoader .loader-orbit::before, #textureLoader .loader-orbit::after {
+      content: ""; position: absolute; border-radius: 50%;
+    }
+    #textureLoader .loader-orbit::before {
+      inset: 0; border: 3px solid rgba(160,218,255,.18);
+      border-top-color: #b7eaff; border-right-color: #69bfff;
+      box-shadow: 0 0 18px rgba(117,201,255,.25);
+      animation: loader-spin 1.5s linear infinite;
+    }
+    #textureLoader .loader-orbit::after {
+      inset: 9px; border: 2px solid transparent;
+      border-bottom-color: #ff9acb;
+      animation: loader-spin 2s linear infinite reverse;
+    }
+    #textureLoader .loader-orbit span {
+      font-size: 30px; color: #d7f2ff;
+      animation: loader-glow 1.6s ease-in-out infinite;
+    }
+    #textureProgress { position: relative; border-radius: inherit; }
+    #textureProgress::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent);
+      animation: loader-shine 1.4s linear infinite;
+    }
+    #textureMessage { animation: loader-message 2.2s ease-in-out infinite; }
+    @keyframes loader-spin { to { transform: rotate(360deg); } }
+    @keyframes loader-glow { 50% { transform: scale(1.15); filter: drop-shadow(0 0 9px #a4dfff); } }
+    @keyframes loader-shine { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+    @keyframes loader-message { 0%,100% { opacity: .7; } 20%,80% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      #textureLoader *, #textureProgress::after { animation: none !important; }
+    }
     #textureLoader h2 { margin: 0 0 12px; }
     #textureLoader #textureStatus { margin: 0 0 20px; }
   </style>
@@ -55,6 +91,7 @@
 <body class="game-page">
   <div id="textureLoader" role="status" aria-live="polite" style="position:fixed;inset:0;z-index:99999;background:#101827;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font:16px system-ui">
     <div class="loader-panel">
+      <div class="loader-orbit" aria-hidden="true"><span>❄</span></div>
       <h2 id="textureTitle">Загрузка игры</h2>
       <p id="textureStatus">Подготовка текстур…</p>
       <div style="height:12px;background:#29384e;border-radius:12px;overflow:hidden"><div id="textureProgress" style="height:100%;width:0%;background:#75c9ff;transition:width .15s"></div></div>
