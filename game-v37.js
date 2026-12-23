@@ -61,88 +61,56 @@
     diamond:new Audio('sound/01_diamond_pickup.wav'),
     adrenaline:new Audio('sound/02_adrenaline_can.wav'),
     kinder:new Audio('sound/03_kinder_special_pickup.wav'),
-    jump:new Audio('sound/04_jump.wav'),
-    footsteps:new Audio('sound/05_snow_footsteps_loop.wav'),
-    finish:new Audio('sound/06_level_complete.wav')
+    finish:new Audio('sound/06_level_complete.wav'),
+    snowStep:new Audio('sounds/07_snow_step.mp3'),
+    iceStep:new Audio('sounds/08_ice_step.mp3'),
+    crawl:new Audio('sounds/09_crawl.mp3'),
+    jump:new Audio('sounds/10_jump.mp3'),
+    landSnow:new Audio('sounds/11_land_snow.mp3'),
+    landIce:new Audio('sounds/12_land_ice.mp3'),
+    landPipe:new Audio('sounds/13_land_pipe.mp3'),
+    fall:new Audio('sounds/14_fall.mp3'),
+    life:new Audio('sounds/15_life_lost.mp3'),
+    wind:new Audio('sounds/16_snow_wind_ambience.mp3'),
+    highWind:new Audio('sounds/17_high_wind.mp3')
   };
   Object.values(sounds).forEach(audio=>{audio.preload='auto';audio.volume=.55});
-  sounds.footsteps.loop=true;sounds.footsteps.volume=.28;
+  sounds.wind.loop=true;sounds.highWind.loop=true;
+  sounds.wind.volume=.18;sounds.highWind.volume=.16;
   let soundEnabled=window.PlatformerMusic?.isEnabled()??true,audioUnlocked=false;
-  let fx=null, wind=null, snow=null, lastStep=0, stepIndex=0, surface=null;
-  function audioContext(){
-    if(!fx){const C=window.AudioContext||window.webkitAudioContext;if(C)fx=new C()}
-    if(fx&&fx.state==='suspended')fx.resume().catch(()=>{});
-    return fx;
-  }
-  function noiseBuffer(ctx,seconds){
-    const b=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*seconds),ctx.sampleRate);
-    const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-    return b;
-  }
-  function tone(freq,end,duration,volume,type='sine',delay=0){
-    const c=audioContext();if(!c)return;
-    const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();
-    o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),t+duration);
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
-    o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+duration+.02);
-  }
-  function burst(freq,duration,volume,type='lowpass'){
-    const c=audioContext();if(!c)return;
-    const t=c.currentTime,n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
-    n.buffer=noiseBuffer(c,duration);f.type=type;f.frequency.value=freq;
-    g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
-    n.connect(f);f.connect(g);g.connect(c.destination);n.start(t);n.stop(t+duration);
-  }
-  function ambience(){
-    const c=audioContext();if(!c||wind)return;
-    const b=noiseBuffer(c,4);
-    function layer(freq,type){
-      const n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
-      n.buffer=b;n.loop=true;f.type=type;f.frequency.value=freq;g.gain.value=0;
-      n.connect(f);f.connect(g);g.connect(c.destination);n.start();return {n,g};
-    }
-    wind=layer(450,'lowpass');snow=layer(2200,'highpass');
-  }
-  function ambientLevel(high,active){
-    if(!fx)return;
-    const t=fx.currentTime;
-    if(wind)wind.g.gain.setTargetAtTime(active?(high?.19:.045):0,t,.3);
-    if(snow)snow.g.gain.setTargetAtTime(active?.018:0,t,.3);
-  }
-  function unlockAudio(){audioUnlocked=true;window.PlatformerMusic?.unlock();ambience()}
+  let lastStep=0,stepIndex=0;
   function playSound(name){
     if(!soundEnabled||!audioUnlocked)return;
-    if(name==='fall'){tone(520,95,.65,.16,'triangle');return}
-    if(name==='life'){tone(190,75,.38,.18,'square');burst(500,.2,.1);return}
-    if(name==='jump'){tone(260,620,.16,.13,'triangle');burst(900,.1,.07);return}
     const audio=sounds[name];if(!audio)return;
     audio.pause();audio.currentTime=0;
     const playback=audio.play();if(playback?.catch)playback.catch(()=>{});
   }
-  function stopFootsteps(){ambientLevel(false,false);surface=null;lastStep=0}
+  function ambientLevel(high,active){
+    for(const [audio,volume] of [[sounds.wind,active&&!high?.18:0],[sounds.highWind,active&&high?.16:0]]){
+      audio.volume=volume;
+      if(volume>0){if(audio.paused)audio.play().catch(()=>{});}
+      else if(!audio.paused)audio.pause();
+    }
+  }
+  function unlockAudio(){audioUnlocked=true;window.PlatformerMusic?.unlock()}
+  function stopFootsteps(){ambientLevel(false,false);lastStep=0}
   function updateFootsteps(){
     const active=soundEnabled&&audioUnlocked&&gameState==='playing'&&player;
     if(!active){stopFootsteps();return}
     ambientLevel(player.y<160,true);
     const moving=player.onGround&&Math.abs(player.vx)>25;
     if(!moving){lastStep=0;return}
-    const now=fx?.currentTime||0;
+    const now=performance.now()/1000;
     if(now<lastStep)return;
     const p=platforms.find(p=>player.x+player.w>p.x&&player.x<p.x+p.w&&Math.abs(player.y+player.h-p.y)<3);
     const kind=player.crouching?'crawl':p?.crouchRoof?'pipe':p?.ground?'snow':'ice';
-    stepIndex++;
-    if(kind==='snow'){burst(850,.15,.22);tone(90,55,.09,.08)}
-    else if(kind==='crawl'){burst(520,.24,.14);tone(100,65,.13,.06)}
-    else if(kind==='pipe'){tone(260,130,.13,.12,'triangle');burst(1400,.07,.07)}
-    else {burst(2400,.1,.12,'highpass');tone(750,430,.09,.07)}
+    const name=kind==='crawl'?'crawl':kind==='snow'?'snowStep':'iceStep';
+    sounds[name].playbackRate=stepIndex++%2?1.04:.96;
+    playSound(name);
     lastStep=now+(kind==='crawl'?.42:.27)+(stepIndex%2)*.025;
   }
   function landingSound(p){
-    if(!soundEnabled||!audioUnlocked)return;
-    if(p?.crouchRoof){tone(190,70,.23,.19,'triangle');burst(1600,.14,.12)}
-    else if(p?.ground){burst(650,.22,.25);tone(85,45,.15,.12)}
-    else if(p?.snowBlock){burst(900,.18,.18);tone(130,65,.12,.1)}
-    else {burst(3000,.16,.17,'highpass');tone(620,220,.19,.12,'triangle')}
+    playSound(p?.crouchRoof?'landPipe':p?.ground||p?.snowBlock?'landSnow':'landIce');
   }
   window.addEventListener('pointerdown',unlockAudio,{once:true});
   window.addEventListener('keydown',unlockAudio,{once:true});
