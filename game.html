@@ -82,6 +82,7 @@
       </footer>
     </section>
   </main>
+  <script src="texts.js?v=20261223-1"></script>
   <script src="music.js?v=20261223-2"></script>
   <script src="level-layout.js?v=1"></script>
   <script src="sprite-layout.js?v=2"></script>
@@ -94,19 +95,7 @@
       const retry=document.getElementById('textureRetry');
       const main=document.querySelector('.game-shell');
       const message=document.getElementById('textureMessage');
-      const messages=[
-        'Расставляем платформы…',
-        'Прячем подарки…',
-        'Устраняем баги…',
-        'Собираем игру…',
-        'Лизка, я тебя люблю ❤️',
-        'Добавляем баги…',
-        'Чистим город…',
-        'Готовим маршруты…',
-        'Вызываем доставку…',
-        'Поздравляем с Новым годом! 🎄',
-        'Елизавета, спасибо, что ты у меня есть ❤️'
-      ];
+      const messages=window.GAME_TEXTS.loading;
       let messageTimer=null;
       function startMessages(){
         clearInterval(messageTimer);
