@@ -20,6 +20,7 @@ function api(){return frame.contentWindow.PlatformerEditor}
 function selected(){const s=ed?.selected;return s&&ed.groups[s.name]?.[s.index]}
 function bounds(){const s=ed?.selected,o=selected();return o?ed.bounds(s.name,o):null}
 function fields(){
+ if(ed)ed.syncRoofs();
  const o=selected(),b=bounds();
  for(const k of ['x','y','w','h']){
   const input=$(k);input.disabled=!o||(ed.selected.name==='crouchZones'&&(k==='y'||k==='h'));
@@ -53,7 +54,7 @@ overlay.addEventListener('pointerdown',e=>{
  if(mode!=='select'){make(mode,p);$('mode').value='select';mode='select';return}
  let hit=null;
  for(const [name,arr] of Object.entries(ed.groups)){
-  arr.forEach((o,index)=>{const b=ed.bounds(name,o);if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h)hit={name,index}});
+  arr.forEach((o,index)=>{if(o.crouchRoof)return;const b=ed.bounds(name,o);if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h)hit={name,index}});
  }
  ed.selected=hit;fields();
  if(hit){drag={p,b:{...bounds()}};overlay.setPointerCapture(e.pointerId)}
