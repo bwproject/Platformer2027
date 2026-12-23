@@ -133,32 +133,17 @@
     const off=document.createElement('canvas');off.width=itemsSheet.naturalWidth;off.height=itemsSheet.naturalHeight;
     const ox=off.getContext('2d',{willReadFrequently:true});ox.drawImage(itemsSheet,0,0);
     const image=ox.getImageData(0,0,off.width,off.height),d=image.data,w=off.width,h=off.height;
-    const seen=new Uint8Array(w*h),stack=[];
-    const isBg=p=>d[p*4]>238&&d[p*4+1]>238&&d[p*4+2]>238;
-    for(let x=0;x<w;x++){stack.push(x);stack.push((h-1)*w+x)}
-    for(let y=0;y<h;y++){stack.push(y*w);stack.push(y*w+w-1)}
-    while(stack.length){const p=stack.pop();if(p<0||p>=w*h||seen[p]||!isBg(p))continue;seen[p]=1;
-      if(p%w)stack.push(p-1);if(p%w<w-1)stack.push(p+1);if(p>=w)stack.push(p-w);if(p<w*(h-1))stack.push(p+w)}
-    for(let p=0;p<seen.length;p++)if(seen[p])d[p*4+3]=0;
-    ox.putImageData(image,0,0);processedItems=off;
-  };
-  processItems();
-  const backgroundSheet=window.PLATFORMER_PRELOADED.background;
-  backgroundSheet.onload=()=>{};
-  // Original character sheet is cropped at runtime; no external sprite pack is required.
-  const sprite=window.PLATFORMER_PRELOADED.character;
-  const frames=Object.fromEntries(['idle','run','action','crouch'].map(k=>[k,spriteFrames('character.'+k)]));
-  let processedSprite=null;
-  const processSprite=()=>{
-    const off=document.createElement('canvas');off.width=sprite.naturalWidth;off.height=sprite.naturalHeight;
-    const ox=off.getContext('2d',{willReadFrequently:true});ox.drawImage(sprite,0,0);
-    const image=ox.getImageData(0,0,off.width,off.height),d=image.data,w=off.width,h=off.height;
-    const seen=new Uint8Array(w*h),stack=[];
-    const isBg=i=>d[i*4]>238&&d[i*4+1]>238&&d[i*4+2]>238;
-    for(let x=0;x<w;x++){stack.push(x);stack.push((h-1)*w+x)}
-    for(let y=0;y<h;y++){stack.push(y*w);stack.push(y*w+w-1)}
-    while(stack.length){const p=stack.pop();if(p<0||p>=w*h||seen[p]||!isBg(p))continue;seen[p]=1;
-      if(p%w)stack.push(p-1);if(p%w<w-1)stack.push(p+1);if(p>=w)stack.push(p-w);if(p<w*(h-1))stack.push(p+w)}
+    const seen=new Uint8Array(w*h),queue=new Int32Array(w*h);let head=0,tail=0;
+    const add=(i,from)=>{
+      if(i<0||i>=w*h||seen[i])return;
+      const k=i*4,j=from*4;
+      if(d[k+3]!==0 && from>=0 &&
+        Math.max(Math.abs(d[k]-d[j]),Math.abs(d[k+1]-d[j+1]),Math.abs(d[k+2]-d[j+2]))>22)return;
+      seen[i]=1;queue[tail++]=i;
+    };
+    for(let x=0;x<w;x++){add(x,-1);add((h-1)*w+x,-1)}
+    for(let y=0;y<h;y++){add(y*w,-1);add(y*w+w-1,-1)}
+    while(head<tail){const i=queue[head++];if(i%w)add(i-1,i);if(i%w<w-1)add(i+1,i);if(i>=w)add(i-w,i);if(i<w*(h-1))add(i+w,i)}
     for(let i=0;i<seen.length;i++)if(seen[i])d[i*4+3]=0;
     ox.putImageData(image,0,0);processedSprite=off;
   };
@@ -363,6 +348,8 @@
     if(keys.jump&&player.onGround&&!crouch){player.vy=-570;player.onGround=false;keys.jump=false;playSound('jump')}
     player.vy=Math.min(player.vy+1500*dt,850);
     const wasGrounded=player.onGround;let landedOn=null;
+    if(!wasGrounded && player.vy>0)player.fallSpeed=Math.max(player.fallSpeed||0,player.vy);
+    if(player.landTimer>0)player.landTimer=Math.max(0,player.landTimer-dt);
     const oldY=player.y;player.x=Math.max(0,Math.min(world.width-player.w,player.x+player.vx*dt));
     player.y+=player.vy*dt;player.onGround=false;
     for(const p of platforms)if(player.x+player.w>p.x&&player.x<p.x+p.w&&oldY+player.h<=p.y+8&&player.y+player.h>=p.y&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.onGround=true;landedOn=p}
@@ -375,7 +362,12 @@
         else player.x=b.x+b.w;
       }
     }
-    if(!wasGrounded&&player.onGround)landingSound(landedOn);
+    if(!wasGrounded&&player.onGround){
+      landingSound(landedOn);
+      player.landKind=(player.fallSpeed||0)>650?'fallLand':'jumpLand';
+      player.landTimer=player.landKind==='fallLand'?.95:.32;
+      player.landDuration=player.landTimer;player.fallSpeed=0;
+    }
     for(const gem of gems)if(!gem.taken&&overlap(player,{x:gem.x-gem.r,y:gem.y-gem.r,w:gem.r*2,h:gem.r*2})){gem.taken=true;collected++;playSound('diamond');updateHud()}
     for(const can of energyCans)if(!can.taken&&overlap(player,{x:can.x-8,y:can.y-8,w:can.w+16,h:can.h+16})){can.taken=true;energyDrinks++;playSound('adrenaline');updateHud()}
     for(const egg of kinderEggs){
@@ -455,10 +447,18 @@
   function drawCharacter(){
     const p=player;ctx.save();ctx.translate(p.x+p.w/2,p.y+p.h);ctx.scale(p.face,1);
     let list=frames.idle,index=0;
-    if(!p.onGround){list=frames.action;index=p.vy<0?1:5}
-    else if(p.crouching){list=frames.crouch;index=keys.left||keys.right?1:0}
-    else if(Math.abs(p.vx)>1){list=frames.run;index=Math.floor(p.walk)%list.length}
-    else{list=frames.idle;index=Math.floor(p.animTime*2)%list.length}
+    const cycle=(arr,rate)=>Math.floor(p.animTime*rate)%arr.length;
+    if(!p.onGround){
+      list=p.vy<0?frames.jump:frames.fall;
+      index=p.vy<0?Math.min(list.length-1,Math.floor(Math.max(0,570+p.vy)/160)):Math.min(list.length-1,Math.floor(Math.max(0,p.vy)/180));
+    }else if(p.landTimer>0){
+      list=frames[p.landKind]||frames.jumpLand;
+      index=Math.min(list.length-1,Math.floor((1-p.landTimer/p.landDuration)*list.length));
+    }else if(p.crouching){
+      list=Math.abs(p.vx)>1?frames.crouchWalk:(Math.floor(p.animTime*.35)%3===2?frames.crouchLook:frames.crouch);
+      index=cycle(list,Math.abs(p.vx)>1?9:2);
+    }else if(Math.abs(p.vx)>1){list=frames.run;index=Math.floor(p.walk)%list.length}
+    else{index=cycle(list,2)}
     if(processedSprite){
       const [sx,sy,sw,sh]=list[index],scale=Math.min(78/sh,48/sw),dw=sw*scale,dh=sh*scale;
       ctx.drawImage(processedSprite,sx,sy,sw,sh,-dw/2,-dh,dw,dh);
