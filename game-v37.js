@@ -432,16 +432,7 @@
   }
   function draw(){
     ctx.clearRect(0,0,W,H);drawBackground();ctx.save();ctx.translate(-world.camera,0);
-    // Dark, clearly visible pits show exactly where the ground is missing.
-    const groundSegments=platforms.filter(p=>p.ground).sort((a,b)=>a.x-b.x);
-    for(let i=1;i<groundSegments.length;i++){
-      const prev=groundSegments[i-1],next=groundSegments[i],pitX=prev.x+prev.w,pitW=next.x-pitX;
-      if(pitW<=0)continue;
-      const gradient=ctx.createLinearGradient(0,455,0,H);
-      gradient.addColorStop(0,'#071323');gradient.addColorStop(1,'#020812');
-      ctx.fillStyle=gradient;ctx.fillRect(pitX,455,pitW,H-455);
-      ctx.fillStyle='#8eb9c4';ctx.fillRect(pitX,455,3,13);ctx.fillRect(pitX+pitW-3,455,3,13);
-    }
+    // Gaps remain transparent: the district background is visible through them.
     platforms.forEach(p=>{
       if(winterReady()){if(p.crouchRoof)return;if(p.ground)drawWinterGround(p);else drawWinterIce(p);return;}
       if(p.ground){
