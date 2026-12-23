@@ -133,21 +133,22 @@
     const off=document.createElement('canvas');off.width=itemsSheet.naturalWidth;off.height=itemsSheet.naturalHeight;
     const ox=off.getContext('2d',{willReadFrequently:true});ox.drawImage(itemsSheet,0,0);
     const image=ox.getImageData(0,0,off.width,off.height),d=image.data,w=off.width,h=off.height;
-    const seen=new Uint8Array(w*h),queue=new Int32Array(w*h);let head=0,tail=0;
-    const add=(i,from)=>{
-      if(i<0||i>=w*h||seen[i])return;
-      const k=i*4,j=from*4;
-      if(d[k+3]!==0 && from>=0 &&
-        Math.max(Math.abs(d[k]-d[j]),Math.abs(d[k+1]-d[j+1]),Math.abs(d[k+2]-d[j+2]))>22)return;
-      seen[i]=1;queue[tail++]=i;
-    };
-    for(let x=0;x<w;x++){add(x,-1);add((h-1)*w+x,-1)}
-    for(let y=0;y<h;y++){add(y*w,-1);add(y*w+w-1,-1)}
-    while(head<tail){const i=queue[head++];if(i%w)add(i-1,i);if(i%w<w-1)add(i+1,i);if(i>=w)add(i-w,i);if(i<w*(h-1))add(i+w,i)}
+    const seen=new Uint8Array(w*h),stack=[];
+    const isBg=p=>d[p*4]>238&&d[p*4+1]>238&&d[p*4+2]>238;
+    for(let x=0;x<w;x++){stack.push(x);stack.push((h-1)*w+x)}
+    for(let y=0;y<h;y++){stack.push(y*w);stack.push(y*w+w-1)}
+    while(stack.length){const p=stack.pop();if(p<0||p>=w*h||seen[p]||!isBg(p))continue;seen[p]=1;
+      if(p%w)stack.push(p-1);if(p%w<w-1)stack.push(p+1);if(p>=w)stack.push(p-w);if(p<w*(h-1))stack.push(p+w)}
     for(let i=0;i<seen.length;i++)if(seen[i])d[i*4+3]=0;
-    ox.putImageData(image,0,0);processedSprite=off;
+    ox.putImageData(image,0,0);processedItems=off;
   };
-  processSprite();
+  processItems();
+  const backgroundSheet=window.PLATFORMER_PRELOADED.background;
+  backgroundSheet.onload=()=>{};
+  const sprite=window.PLATFORMER_PRELOADED.character;
+  const frames=Object.fromEntries(['idle','run','jump','crouch','crouchWalk','crouchLook','crawl','crawlUp','jumpLand','fall','fallLand'].map(k=>[k,spriteFrames('character.'+k)]));
+  // The hero sheet already has transparency; use the original PNG.
+  const processedSprite=sprite;
   // Snow-covered running path: each district has two deliberate gaps to jump over.
   const platforms=[];
   for(let scene=0;scene<sceneCount;scene++){
