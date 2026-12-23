@@ -28,8 +28,7 @@
   const eggCount=document.querySelector('#eggCount');
   const progressFill=document.querySelector('#progressFill'),levelName=document.querySelector('#levelName');
   // Winter atlas: source rectangles are in the original 1536 × 1024 PNG.
-  const winterAtlas=new Image();
-  winterAtlas.src=window.PLATFORMER_SPRITES.sources.platforms;
+  const winterAtlas=window.PLATFORMER_PRELOADED.platforms;
   const spriteLayout=window.PLATFORMER_SPRITES;
   const spriteFrames=(key)=>spriteLayout.frames[key].rects;
   const winterGround=spriteFrames('platform.ground'),winterIce=spriteFrames('platform.ice'),winterPassages=spriteFrames('platform.crawl');
@@ -99,13 +98,11 @@
   // New background atlas: 4 columns × 4 rows; all 16 frames are equal-sized.
   const sceneCrops=spriteFrames('background.scene');
   // Pixel-art HUD atlas: the empty frames and the filled hearts/mana are parts of one image.
-  const hudSheet=new Image();
-  hudSheet.src=spriteLayout.sources.hud;
+  const hudSheet=window.PLATFORMER_PRELOADED.hud;
   const HUD={x:14,y:12,w:360};
-  const itemsSheet=new Image();
-  itemsSheet.src=spriteLayout.sources.items;
+  const itemsSheet=window.PLATFORMER_PRELOADED.items;
   let processedItems=null;
-  itemsSheet.onload=()=>{
+  const processItems=()=>{
     const off=document.createElement('canvas');off.width=itemsSheet.naturalWidth;off.height=itemsSheet.naturalHeight;
     const ox=off.getContext('2d',{willReadFrequently:true});ox.drawImage(itemsSheet,0,0);
     const image=ox.getImageData(0,0,off.width,off.height),d=image.data,w=off.width,h=off.height;
@@ -118,15 +115,14 @@
     for(let p=0;p<seen.length;p++)if(seen[p])d[p*4+3]=0;
     ox.putImageData(image,0,0);processedItems=off;
   };
-  const backgroundSheet=new Image();
-  backgroundSheet.src=spriteLayout.sources.background;
+  processItems();
+  const backgroundSheet=window.PLATFORMER_PRELOADED.background;
   backgroundSheet.onload=()=>{};
   // Original character sheet is cropped at runtime; no external sprite pack is required.
-  const sprite=new Image();
-  sprite.src=spriteLayout.sources.character;
+  const sprite=window.PLATFORMER_PRELOADED.character;
   const frames=Object.fromEntries(['idle','run','action','crouch'].map(k=>[k,spriteFrames('character.'+k)]));
   let processedSprite=null;
-  sprite.onload=()=>{
+  const processSprite=()=>{
     const off=document.createElement('canvas');off.width=sprite.naturalWidth;off.height=sprite.naturalHeight;
     const ox=off.getContext('2d',{willReadFrequently:true});ox.drawImage(sprite,0,0);
     const image=ox.getImageData(0,0,off.width,off.height),d=image.data,w=off.width,h=off.height;
@@ -139,6 +135,7 @@
     for(let i=0;i<seen.length;i++)if(seen[i])d[i*4+3]=0;
     ox.putImageData(image,0,0);processedSprite=off;
   };
+  processSprite();
   // Snow-covered running path: each district has two deliberate gaps to jump over.
   const platforms=[];
   for(let scene=0;scene<sceneCount;scene++){
