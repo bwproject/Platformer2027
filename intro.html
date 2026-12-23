@@ -220,9 +220,6 @@
     // Нативная ссылка надёжнее обработчика click и сохраняет тестовый режим.
     const confirmButton = document.querySelector("#confirmButton");
     const testMode = new URLSearchParams(location.search).has("test");
-    try {
-      if (testMode) sessionStorage.setItem("platformer-test-mode", "1");
-    } catch (_) {}
     confirmButton.href = "game.html" + (testMode ? "?test" : "");
     confirmButton.addEventListener("click", event => {
       event.preventDefault();
