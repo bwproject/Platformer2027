@@ -1,0 +1,58 @@
+name: Publish Platformer2027 to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: platformer2027-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Validate and package static game
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify game files
+        run: |
+          set -Eeuo pipefail
+          test -s index.html
+          test -s intro.html
+          test -s game.html
+          test -s finish.html
+          test -s style.css
+          test -s game.js
+          test -s music.js
+          test -s texts.js
+          test -d assets
+          test -d sound
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload static site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  deploy:
+    name: Deploy GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish site
+        id: deployment
+        uses: actions/deploy-pages@v4
