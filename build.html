@@ -33,7 +33,7 @@ function setBounds(o,name,b){
  else Object.assign(o,{x:b.x,y:b.y,w:Math.max(4,b.w),h:Math.max(4,b.h)});
 }
 function point(e){
- const r=frame.contentDocument.querySelector('#game').getBoundingClientRect();
+ const r=overlay.getBoundingClientRect();
  return {x:Math.round((e.clientX-r.left)*960/r.width+ed.camera),y:Math.round((e.clientY-r.top)*540/r.height)};
 }
 function clampX(x){return Math.max(0,Math.min(ed.width-1,x))}
@@ -52,9 +52,9 @@ function make(type,p){
 overlay.addEventListener('pointerdown',e=>{
  if(!ed)return;const p=point(e);
  if(mode!=='select'){make(mode,p);$('mode').value='select';mode='select';return}
- let hit=null;
+ let hit=null, best=Infinity;
  for(const [name,arr] of Object.entries(ed.groups)){
-  arr.forEach((o,index)=>{if(o.crouchRoof)return;const b=ed.bounds(name,o);if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h)hit={name,index}});
+  arr.forEach((o,index)=>{if(o.crouchRoof)return;const b=ed.bounds(name,o);if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h){const area=b.w*b.h;if(area<=best){best=area;hit={name,index}}}});
  }
  ed.selected=hit;fields();
  if(hit){drag={p,b:{...bounds()}};overlay.setPointerCapture(e.pointerId)}
