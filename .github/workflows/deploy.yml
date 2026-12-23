@@ -38,7 +38,8 @@ jobs:
           test -f music.js
           test -f texts.js
           test -d assets
-          tar -czf platformer2027.tar.gz index.html intro.html game.html finish.html style.css game.js music.js texts.js assets
+          # Package every tracked file in the repository, including hidden files and future assets.
+          git archive --format=tar.gz --output=platformer2027.tar.gz HEAD
           tar -tzf platformer2027.tar.gz
           sha256sum index.html | cut -d ' ' -f 1 > index.html.sha256
 
