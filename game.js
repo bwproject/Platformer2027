@@ -11,7 +11,7 @@
   }
   window.addEventListener('error',event=>showFatalError(event.message||event.error||'Неизвестная ошибка JavaScript'));
   window.addEventListener('unhandledrejection',event=>showFatalError(event.reason||'Необработанная ошибка Promise'));
-  const launchTest=(()=>{try{return new URLSearchParams(window.location.search).has('test')||sessionStorage.getItem('platformer-test-mode')==='1'}catch(_){return new URLSearchParams(window.location.search).has('test')}})();
+  const launchTest=new URLSearchParams(window.location.search).has('test');
   const launchDeadline=Date.UTC(2026,11,31,18,59,0);
   if(!launchTest&&Date.now()<launchDeadline){window.location.replace('index.html');return;}
   const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');
