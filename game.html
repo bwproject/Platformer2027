@@ -9,6 +9,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101827">
   <title>Platformer2027 — Игра</title>
+  <link rel="preload" as="image" href="assets/index/winter-menu-background.png?v=20261222-1">
+  <style>
+    #textureLoader {
+      background: #101827 url("assets/index/winter-menu-background.png?v=20261222-1") center / cover no-repeat !important;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+    #textureLoader::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 14, 29, .42);
+      pointer-events: none;
+    }
+    #textureLoader > .loader-panel {
+      position: relative;
+      box-sizing: border-box;
+      width: min(460px, 90vw) !important;
+      padding: clamp(24px, 5vw, 48px);
+      border: 1px solid rgba(211, 235, 248, .35);
+      border-radius: 24px;
+      background: linear-gradient(145deg, rgba(16, 39, 62, .68), rgba(7, 20, 37, .76));
+      box-shadow: 0 24px 70px rgba(0,0,0,.4);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    #textureLoader h2 { margin: 0 0 12px; }
+    #textureLoader #textureStatus { margin: 0 0 20px; }
+  </style>
   <link rel="stylesheet" href="style.css?v=20261223-1">
   <script>
     (() => {
@@ -25,7 +54,7 @@
 </head>
 <body class="game-page">
   <div id="textureLoader" role="status" aria-live="polite" style="position:fixed;inset:0;z-index:99999;background:#101827;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font:16px system-ui">
-    <div style="width:min(360px,85vw)">
+    <div class="loader-panel">
       <h2 id="textureTitle">Загрузка игры</h2>
       <p id="textureStatus">Подготовка текстур…</p>
       <div style="height:12px;background:#29384e;border-radius:12px;overflow:hidden"><div id="textureProgress" style="height:100%;width:0%;background:#75c9ff;transition:width .15s"></div></div>
