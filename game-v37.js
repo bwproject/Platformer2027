@@ -513,33 +513,33 @@
   // Draw the new HUD atlas: upper half is the empty frame, lower half supplies fills.
   function drawHudOverlay(){
     if(!hudSheet.complete||!hudSheet.naturalWidth)return;
-    const sx=hudSheet.naturalWidth/1672,sy=hudSheet.naturalHeight/941;
+    const [panel,stats]=spriteFrames('hud.panel'),hearts=spriteFrames('hud.heart'),manaFrame=spriteFrames('hud.mana')[0];
     // Keep the HUD compact and calculate overlay positions relative to the cropped atlas panel.
     const scale=Math.min(.18,(W-24)/1305),dx=W-12-1305*scale,dy=12;
-    const panelSourceX=175,panelSourceY=8;
+    const [panelSourceX,panelSourceY,panelW,panelH]=panel;
     ctx.save();ctx.imageSmoothingEnabled=false;
     // Upper panel: portrait, six empty hearts and empty mana bar.
-    ctx.drawImage(hudSheet,175*sx,8*sy,1305*sx,272*sy,dx,dy,1305*scale,272*scale);
+    ctx.drawImage(hudSheet,...panel,dx,dy,panelW*scale,panelH*scale);
     // Six filled hearts are sampled from the lower panel and placed over the empty slots.
-    const heartSourceX=555,heartSourceY=590,heartStep=130,heartW=125,heartH=120;
+    const heartStep=130,heartW=125,heartH=120;
     const heartDestX=555-panelSourceX,heartDestY=39-panelSourceY;
     for(let i=0;i<maxHealth;i++){
       if(i>=health)break;
-      ctx.drawImage(hudSheet,(heartSourceX+i*heartStep)*sx,heartSourceY*sy,heartW*sx,heartH*sy,
+      ctx.drawImage(hudSheet,...(hearts[i]||hearts[0]),
         dx+heartDestX*scale+i*heartStep*scale,dy+heartDestY*scale,heartW*scale,heartH*scale);
     }
     // Mana fill is clipped to the current mana percentage inside the empty upper bar.
     const manaRatio=Math.max(0,Math.min(1,mana/maxMana));
     if(manaRatio>0){
-      const mx=650,my=735,mw=765,mh=70,barX=650-panelSourceX,barY=174-panelSourceY,barW=765,barH=70;
+      const [mx,my,mw,mh]=manaFrame,barX=650-panelSourceX,barY=174-panelSourceY,barW=765,barH=70;
       ctx.save();
       ctx.beginPath();ctx.rect(dx+barX*scale,dy+barY*scale,barW*scale*manaRatio,barH*scale);ctx.clip();
-      ctx.drawImage(hudSheet,mx*sx,my*sy,mw*sx*manaRatio,mh*sy,
+      ctx.drawImage(hudSheet,mx,my,mw*manaRatio,mh,
         dx+barX*scale,dy+barY*scale,barW*scale*manaRatio,barH*scale);
       ctx.restore();
     }
     // Middle row panels: Adrenaline cans, diamonds and the decorative gift item.
-    ctx.drawImage(hudSheet,175*sx,288*sy,1305*sx,250*sy,dx,dy+282*scale,1305*scale,250*scale);
+    ctx.drawImage(hudSheet,...stats,dx,dy+282*scale,stats[2]*scale,stats[3]*scale);
     ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.font='bold '+Math.max(10,15*scale/.24)+'px Manrope, sans-serif';
     ctx.fillStyle='#fff0fb';ctx.shadowColor='#ff3b9d';ctx.shadowBlur=7;
