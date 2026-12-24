@@ -89,17 +89,17 @@
     adrenaline:new Audio('sound/02_adrenaline_can.wav'),
     kinder:new Audio('sound/03_kinder_special_pickup.wav'),
     finish:new Audio('sound/06_level_complete.wav'),
-    snowStep:new Audio('sounds/07_snow_step.mp3'),
-    iceStep:new Audio('sounds/08_ice_step.mp3'),
-    crawl:new Audio('sounds/09_crawl.mp3'),
-    jump:new Audio('sounds/10_jump.mp3'),
-    landSnow:new Audio('sounds/11_land_snow.mp3'),
-    landIce:new Audio('sounds/12_land_ice.mp3'),
-    landPipe:new Audio('sounds/13_land_pipe.mp3'),
-    fall:new Audio('sounds/14_fall.mp3'),
-    life:new Audio('sounds/15_life_lost.mp3'),
-    wind:new Audio('sounds/16_snow_wind_ambience.mp3'),
-    highWind:new Audio('sounds/17_high_wind.mp3')
+    snowStep:new Audio('sound/07_snow_step.mp3'),
+    iceStep:new Audio('sound/08_ice_step.mp3'),
+    crawl:new Audio('sound/09_crawl.mp3'),
+    jump:new Audio('sound/10_jump.mp3'),
+    landSnow:new Audio('sound/11_land_snow.mp3'),
+    landIce:new Audio('sound/12_land_ice.mp3'),
+    landPipe:new Audio('sound/13_land_pipe.mp3'),
+    fall:new Audio('sound/14_fall.mp3'),
+    life:new Audio('sound/15_life_lost.mp3'),
+    wind:new Audio('sound/16_snow_wind_ambience.mp3'),
+    highWind:new Audio('sound/17_high_wind.mp3')
   };
   Object.values(sounds).forEach(audio=>{audio.preload='auto';audio.volume=.55});
   sounds.wind.loop=true;sounds.highWind.loop=true;
@@ -569,14 +569,14 @@
     if(!hudSheet.complete||!hudSheet.naturalWidth)return;
     const [panel,stats]=spriteFrames('hud.panel'),hearts=spriteFrames('hud.heart'),manaFrame=spriteFrames('hud.mana')[0];
     // Keep the HUD compact and calculate overlay positions relative to the cropped atlas panel.
-    const scale=Math.min(.18,(W-24)/1305),dx=W-12-1305*scale,dy=12;
+    const scale=Math.min(.18,(W-24)/panel[2]),dx=W-12-panel[2]*scale,dy=12;
     const [panelSourceX,panelSourceY,panelW,panelH]=panel;
     ctx.save();ctx.imageSmoothingEnabled=false;
     // Upper panel: portrait, six empty hearts and empty mana bar.
     ctx.drawImage(hudSheet,...panel,dx,dy,panelW*scale,panelH*scale);
     // Six filled hearts are sampled from the lower panel and placed over the empty slots.
-    const heartStep=130,heartW=125,heartH=120;
-    const heartDestX=555-panelSourceX,heartDestY=39-panelSourceY;
+    const heartStep=120,heartW=115,heartH=110;
+    const heartDestX=510-panelSourceX,heartDestY=30-panelSourceY;
     for(let i=0;i<maxHealth;i++){
       if(i>=health)break;
       ctx.drawImage(hudSheet,...(hearts[i]||hearts[0]),
@@ -585,7 +585,7 @@
     // Mana fill is clipped to the current mana percentage inside the empty upper bar.
     const manaRatio=Math.max(0,Math.min(1,mana/maxMana));
     if(manaRatio>0){
-      const [mx,my,mw,mh]=manaFrame,barX=650-panelSourceX,barY=174-panelSourceY,barW=765,barH=70;
+      const [mx,my,mw,mh]=manaFrame,barX=620-panelSourceX,barY=165-panelSourceY,barW=680,barH=38;
       ctx.save();
       ctx.beginPath();ctx.rect(dx+barX*scale,dy+barY*scale,barW*scale*manaRatio,barH*scale);ctx.clip();
       ctx.drawImage(hudSheet,mx,my,mw*manaRatio,mh,
@@ -593,14 +593,14 @@
       ctx.restore();
     }
     // Middle row panels: Adrenaline cans, diamonds and the decorative gift item.
-    ctx.drawImage(hudSheet,...stats,dx,dy+282*scale,stats[2]*scale,stats[3]*scale);
+    ctx.drawImage(hudSheet,...stats,dx,dy+(stats[1]-panelSourceY)*scale,stats[2]*scale,stats[3]*scale);
     ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.font='bold '+Math.round(58*scale)+'px Manrope, sans-serif';
     ctx.fillStyle='#fff0fb';ctx.shadowColor='#ff3b9d';ctx.shadowBlur=2;
-    const countY=dy+(282+stats[3]/2)*scale;
-    ctx.fillText(String(energyDrinks),dx+(492-panelSourceX)*scale,countY);
-    ctx.fillText(String(collected),dx+(935-panelSourceX)*scale,countY);
-    ctx.fillText(String(kinderCollected),dx+(1375-panelSourceX)*scale,countY);
+    const countY=dy+(stats[1]-panelSourceY+stats[3]/2)*scale;
+    ctx.fillText(String(energyDrinks),dx+(455-panelSourceX)*scale,countY);
+    ctx.fillText(String(collected),dx+(870-panelSourceX)*scale,countY);
+    ctx.fillText(String(kinderCollected),dx+(1285-panelSourceX)*scale,countY);
     ctx.restore();
   }
   function editorBounds(name,o){
