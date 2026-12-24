@@ -8,7 +8,7 @@
   <script>(()=>{const appPath=new URL(".",location.href).pathname;if("serviceWorker"in navigator){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{if(new URL(r.scope).pathname.startsWith(appPath))r.unregister()})).catch(()=>{})}if("caches"in window){caches.keys().then(keys=>keys.filter(k=>/platformer2027|platformer-2027/i.test(k)).forEach(k=>caches.delete(k))).catch(()=>{})}})();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101827">
-  <title>Platformer2027 — Игра</title>
+  <title>LizaRun2027 — Игра</title>
   <link rel="preload" as="image" href="assets/index/winter-menu-background.png?v=20261222-1">
   <style>
     #textureLoader {
@@ -105,7 +105,7 @@
       <canvas id="game" width="1920" height="1080" aria-label="2D платформер"></canvas>
 
       <header class="topbar">
-        <a class="brand" href="./">PLATFORMER<span>2027</span></a>
+        <a class="brand" href="./">LizaRun<span>2027</span></a>
         <div class="top-stats">
           <span>АЛМАЗЫ</span><strong id="coinCount">0 / 0</strong>
           <span class="divider"></span><span>ЭНЕРГЕТИКИ</span><strong id="energyCount">0 / 12</strong>
@@ -143,7 +143,7 @@
       </div>
 
       <footer>
-        <span>PLATFORMER2027</span>
+        <span>LizaRun2027</span>
         <span>СОБИРАЙ · ПРЫГАЙ · ИССЛЕДУЙ</span>
         <button id="restartButton">↻ ЗАНОВО</button>
       </footer>
