@@ -59,5 +59,7 @@
     document.head.appendChild(style);
   }
   window.PlatformerMusic = { unlock, play, pause: () => audio.pause(), setEnabled, toggle, isEnabled: () => enabled };
+  // Try autoplay during loading; a user gesture unlocks playback if blocked.
+  unlock();
   syncButton();
 })();
