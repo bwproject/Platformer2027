@@ -107,7 +107,7 @@
         <a class="brand" href="./">PLATFORMER<span>2027</span></a>
         <div class="top-stats">
           <span>АЛМАЗЫ</span><strong id="coinCount">0 / 0</strong>
-          <span class="divider"></span><span>ЭНЕРГЕТИКИ</span><strong id="energyCount">0 / 4</strong>
+          <span class="divider"></span><span>ЭНЕРГЕТИКИ</span><strong id="energyCount">0 / 12</strong>
           <span class="divider"></span><span>KINDER</span><strong id="eggCount">0 / 12</strong>
           <span class="divider"></span><span>РЕКОРД</span><strong id="bestCount">0</strong>
         </div>
@@ -223,7 +223,7 @@
           status.textContent='Запуск игры…';
           await new Promise((resolve,reject)=>{
             const script=document.createElement('script');
-            script.src='game-v37.js?v=20261224-9';
+            script.src='game-v37.js?v=20261224-10';
             script.onload=resolve;script.onerror=()=>reject(new Error('Скрипт игры'));
             document.body.appendChild(script);
           });
