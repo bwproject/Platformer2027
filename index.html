@@ -63,6 +63,16 @@
       width: min(100%, 1240px);
       margin: auto;
     }
+    .greeting-header, .credits-footer {
+      position: relative; z-index: 1; text-align: center;
+      color: #e2eff7; border: 1px solid rgba(202,231,248,.22);
+      border-radius: 16px; background: rgba(8,24,43,.38);
+      padding: 14px 18px; line-height: 1.55;
+    }
+    .greeting-header { margin-bottom: clamp(12px, 2vw, 24px); font-size: clamp(12px, 1.6vw, 19px); font-weight: 700; }
+    .credits-footer { margin-top: clamp(12px, 2vw, 24px); font-size: clamp(12px, 1.4vw, 16px); }
+    .credits-footer strong { color: #c9f58a; }
+    .credits-footer .love { display: block; margin-top: 5px; color: #f5d9e3; }
     .landing-frame {
       position: relative;
       padding: clamp(14px, 2.4vw, 30px);
@@ -300,6 +310,7 @@
 <body class="page-body">
   <main class="landing-page container-fluid px-0">
     <div class="landing-frame">
+    <header class="greeting-header">🎄 Игра создана специально для новогоднего поздравления</header>
     <div class="landing-layout">
       <div class="landing-character" aria-label="Иллюстрация персонажа">
         <img src="assets/index/hero-portrait.png?v=20261222-1" alt="Персонаж новогоднего приключения">
@@ -327,6 +338,7 @@
       <div class="landing-foot">СОБИРАЙ · ПРЫГАЙ · ИССЛЕДУЙ</div>
       </section>
     </div>
+    <footer class="credits-footer">Разработал <strong>The_Mr_Mes109 / Игорь</strong> специально для <strong>The_Ms_Mes109 / Елизаветы / @barbaro.e_196</strong><span class="love">Со всей любовью ❤️</span></footer>
     </div>
   </main>
 
