@@ -7,7 +7,7 @@
 <nav class="tools"><button id="levelTab" class="primary">Редактор уровня</button><button id="spriteTab">Нарезка спрайтов</button></nav>
 <section id="levelPanel"><p>Выбери объект на сцене и перетащи его. Голубые рамки — объекты, жёлтая — выбранный. Координаты в логической сетке 960 × 540 на локацию.</p>
 <div class="tools"><button id="prev">← Локация</button><input id="scene" type="range" min="0" max="15" value="0"><button id="next">Локация →</button><strong id="sceneLabel"></strong></div>
-<div class="viewport" id="viewport"><iframe id="game" src="game.html?test&amp;build&amp;editor=3" title="Редактор игрового поля"></iframe><div class="overlay" id="overlay"></div></div>
+<div class="viewport" id="viewport"><iframe id="game" src="game.html?test&amp;build&amp;editor=4" title="Редактор игрового поля"></iframe><div class="overlay" id="overlay"></div></div>
 <div class="tools" id="itemCounts" aria-live="polite"><strong>Всего в игре:</strong> <span>💎 Алмазы: <b id="totalGems">—</b></span> <span>🥚 Киндеры: <b id="totalEggs">—</b></span> <span>🥤 Банки энергетика: <b id="totalCans">—</b></span></div>
 <div class="tools"><label>Режим<select id="mode"><option value="select">Выбор и перемещение</option><option value="platforms">Добавить платформу</option><option value="ground">Добавить землю</option><option value="crouchZones">Добавить низкий проход</option><option value="jumpBlocks">Добавить сугроб</option><option value="gems">Добавить алмаз</option><option value="energyCans">Добавить адреналин</option><option value="kinderEggs">Добавить киндер</option></select></label><button id="remove">Удалить выбранный</button><button id="duplicate">Дублировать</button></div>
 <div class="fields" id="fields"><label>X<input id="x" type="number"></label><label>Y<input id="y" type="number"></label><label>Ширина<input id="w" type="number" min="1"></label><label>Высота<input id="h" type="number" min="1"></label></div>
@@ -65,17 +65,31 @@ function scene(n=Number($('scene').value)){
  $('sceneLabel').textContent='Локация '+String(Math.floor(camera/ed.sceneWidth)+1).padStart(2,'0')+' / '+ed.sceneCount;
  fields();
 }
+let connectTimer=null,connectGeneration=0;
 function connectEditor(){
- try{
-  ed=api();
-  if(!ed){status('Редактор не загрузился. Обнови страницу.');return}
-  scene(currentScene);status('Редактор готов');
- }catch(e){status('Ошибка редактора: '+e.message)}
+ const generation=++connectGeneration;
+ clearTimeout(connectTimer);
+ ed=null;
+ const started=Date.now();
+ function wait(){
+  if(generation!==connectGeneration)return;
+  try{
+   const candidate=api();
+   if(!candidate){
+    status('Ожидание загрузки игры…');
+    if(Date.now()-started<120000){connectTimer=setTimeout(wait,200);return}
+    status('Редактор не загрузился. Обнови страницу.');return;
+   }
+   ed=candidate;
+   scene(currentScene);status('Редактор готов');
+  }catch(e){status('Ошибка редактора: '+e.message)}
+ }
+ wait();
 }
 frame.addEventListener('load',connectEditor);
-if(frame.contentDocument?.readyState==='complete'&&api())connectEditor();
-$('scene').addEventListener('input',()=>scene());
-$('scene').addEventListener('change',()=>scene());
+connectEditor();
+$('scene').addEventListener('input',()=>scene(Number($('scene').value)));
+$('scene').addEventListener('change',()=>scene(Number($('scene').value)));
 $('prev').onclick=()=>scene(currentScene-1);
 $('next').onclick=()=>scene(currentScene+1);
 $('mode').onchange=()=>{mode=$('mode').value};
