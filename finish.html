@@ -136,7 +136,7 @@
       <p id="finishMessage" class="story-text"></p>
       <div class="finish-stats" id="finishStats" aria-live="polite">
         <div class="finish-stat"><canvas id="finishCan" width="405" height="770" aria-hidden="true"></canvas><div><strong id="finishCansCount">0 / 3</strong><span>АДРЕНАЛИН</span></div></div>
-        <div class="finish-stat"><canvas id="finishKinder" width="560" height="760" aria-hidden="true"></canvas><div><strong id="finishKinderCount">0 / 8</strong><span>KINDER</span></div></div>
+        <div class="finish-stat"><canvas id="finishKinder" width="560" height="760" aria-hidden="true"></canvas><div><strong id="finishKinderCount">0 / 12</strong><span>KINDER</span></div></div>
         <div class="finish-stat gem"><canvas id="finishGem" width="650" height="650" aria-hidden="true"></canvas><div><strong id="finishGemsCount">0 / 64</strong><span>АЛМАЗЫ</span></div></div>
         <div class="finish-total" id="finishTotal"></div>
       </div>
@@ -160,7 +160,7 @@
         sessionStorage.removeItem("platformer-play-finish-sound");
       }
       message.textContent = window.GAME_TEXTS?.finish || "Ты большая умница — ты справилась! ❤️";
-      const totals = { gems: 64, cans: 4, kinder: 8 };
+      const totals = { gems: 64, cans: 4, kinder: 12 };
       let collected = { gems: 0, cans: 0, kinder: 0 };
       try {
         collected.gems = Math.max(0, Math.min(totals.gems, Number(localStorage.getItem("platformer-final-gems") || 0)));
