@@ -43,18 +43,39 @@
     const scale=p.w/sw;
     ctx.drawImage(winterAtlas,sx,sy,sw,split,p.x,p.y-split*scale,p.w,split*scale);
   }
-  // The tapered ice sprites have transparent corners and icicles below the shelf.
-  // Only the central snow shelf supports the player, not the full sprite rectangle.
+  // Ice sprites are trimmed to their visible top edge when the atlas is loaded.
   function platformSurface(p){
-    const inset=p.ground||p.crouchRoof?0:Math.min(14,p.w*.12);
-    return {x:p.x+inset,w:p.w-2*inset,y:p.y};
+    return {x:p.x,w:p.w,y:p.y};
+  }
+  // Trim transparent rows above each ice sprite without changing its bottom edge.
+  // Use the same rects for all ice variants, including editor-provided crops.
+  if(winterReady()){
+    try{
+      const probe=document.createElement('canvas');
+      probe.width=winterAtlas.naturalWidth;probe.height=winterAtlas.naturalHeight;
+      const pc=probe.getContext('2d',{willReadFrequently:true});
+      pc.drawImage(winterAtlas,0,0);
+      const pixels=pc.getImageData(0,0,probe.width,probe.height).data;
+      for(let i=0;i<winterIce.length;i++){
+        const [x,y,w,h]=winterIce[i];let top=0;
+        // Ignore isolated almost-transparent pixels.
+        for(;top<h-1;top++){
+          let visible=false;
+          for(let dx=0;dx<w;dx++){
+            if(pixels[((y+top)*probe.width+x+dx)*4+3]>32){visible=true;break}
+          }
+          if(visible)break;
+        }
+        winterIce[i]=[x,y+top,w,h-top];
+      }
+    }catch(e){console.warn('Не удалось обрезать прозрачный верх льда',e)}
   }
   function drawWinterIce(p){
     const [sx,sy,sw,sh]=winterIce[winterIndex(p.x,winterIce.length)];
     ctx.save();ctx.globalAlpha=.72;
     // Top of the ice sprite corresponds to the platform's collision surface.
     const height=Math.max(p.h*2.7,p.w*sh/sw);
-    ctx.drawImage(winterAtlas,sx,sy,sw,sh,p.x,p.y-2,p.w,height);
+    ctx.drawImage(winterAtlas,sx,sy,sw,sh,p.x,p.y,p.w,height);
     ctx.restore();
   }
   function drawWinterPassage(z){
