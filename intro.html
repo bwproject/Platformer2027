@@ -173,20 +173,37 @@
     .intro-nav { display:flex; flex-wrap:wrap; justify-content:center; gap:14px; align-items:center; }
     .intro-back { color:#e7f5ff; background:transparent; border:1px solid rgba(211,235,248,.4); border-radius:20px; padding:12px 20px; cursor:pointer; font:inherit; }
     .intro-step { color:#d7edfa; font-size:12px; letter-spacing:2px; margin-bottom:16px; }
+      .guide-examples { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0 auto 28px; }
+    .guide-examples figure { margin:0; padding:8px; border:1px solid rgba(211,235,248,.25); border-radius:14px; background:rgba(8,24,42,.55); }
+    .guide-examples canvas { display:block; width:100%; height:auto; }
+    .guide-examples figcaption { font-size:clamp(12px,1.5vw,17px); color:#e7f5ff; padding:6px 0; }
+    @media(max-width:540px){ .guide-examples {grid-template-columns:1fr;} .guide-examples canvas {max-width:260px;margin:auto;} }
   </style>
 </head>
 <body class="page-body">
   <main class="intro-page">
     <section id="introScreen1" class="landing-card story-card">
-      <div class="intro-step">1 / 2</div>
+      <div class="intro-step">1 / 3</div>
       <div class="menu-mark">ОСОБЕННОЕ ПОСЛАНИЕ</div>
       <div class="eyebrow">ПЕРЕД НАЧАЛОМ ПРИКЛЮЧЕНИЯ</div>
       <h1>ДЛЯ ТЕБЯ,<br><em>ЛИЗА ❤️</em></h1>
       <p id="openingMessage" class="story-text"></p>
       <button id="nextIntro" type="button" class="primary-button">ДАЛЬШЕ →</button>
     </section>
+    <section id="introControls" class="landing-card story-card" hidden>
+      <div class="intro-step">2 / 3</div>
+      <div class="eyebrow">ПОДСКАЗКИ К ИГРЕ</div>
+      <h1>КАК <em>ИГРАТЬ</em></h1>
+      <p id="controlsMessage" class="story-text"></p>
+      <div class="guide-examples">
+        <figure><canvas id="guideGround" width="360" height="180" aria-label="Героиня стоит на нижней платформе"></canvas><figcaption>Ходим по платформе</figcaption></figure>
+        <figure><canvas id="guideIce" width="360" height="180" aria-label="Героиня прыгает на ледяную платформу"></canvas><figcaption>Прыгаем на лёд</figcaption></figure>
+        <figure><canvas id="guidePipe" width="360" height="180" aria-label="Героиня пригибается под трубой"></canvas><figcaption>Проходим под трубой</figcaption></figure>
+      </div>
+      <div class="intro-nav"><button id="backControls" class="intro-back" type="button">← НАЗАД</button><button id="nextControls" class="primary-button" type="button">ДАЛЬШЕ →</button></div>
+    </section>
     <section id="introScreen2" class="landing-card story-card" hidden>
-      <div class="intro-step">2 / 2</div>
+      <div class="intro-step">3 / 3</div>
       <div class="eyebrow">ПЕРЕД СТАРТОМ</div>
       <h1>МАЛЕНЬКИЙ <em>СЕКРЕТ</em></h1>
       <p id="collectiblesMessage" class="collectibles-message"></p>
@@ -209,7 +226,7 @@
     </section>
   </main>
   <script src="music.js?v=20261222-1"></script>
-  <script src="texts.js?v=20261224-2"></script>
+  <script src="texts.js?v=20261224-3"></script>
   <script>
     document.querySelector("#openingMessage").textContent = window.GAME_TEXTS.intro;
     document.querySelector("#collectiblesMessage").textContent = window.GAME_TEXTS.intro2;
@@ -251,18 +268,33 @@
     };
     itemSheet.src = "assets/items/item-sprites.png?v=20261222-1";
 
-    const screen1 = document.getElementById("introScreen1");
-    const screen2 = document.getElementById("introScreen2");
-    function showIntroStep(second) {
-      screen1.hidden = second;
-      screen2.hidden = !second;
+    const screens = [document.getElementById("introScreen1"), document.getElementById("introControls"), document.getElementById("introScreen2")];
+    document.getElementById("controlsMessage").textContent = window.GAME_TEXTS.controls;
+    function showIntroStep(index) {
+      screens.forEach((screen, i) => { screen.hidden = i !== index; });
       window.scrollTo({top: 0, behavior: "auto"});
-      const target = document.querySelector(second ? "#introScreen2 h1" : "#introScreen1 h1");
+      const target = screens[index].querySelector("h1");
       target.setAttribute("tabindex", "-1");
       target.focus({preventScroll: true});
     }
-    document.getElementById("nextIntro").addEventListener("click", () => showIntroStep(true));
-    document.getElementById("backIntro").addEventListener("click", () => showIntroStep(false));
+    document.getElementById("nextIntro").onclick = () => showIntroStep(1);
+    document.getElementById("backControls").onclick = () => showIntroStep(0);
+    document.getElementById("nextControls").onclick = () => showIntroStep(2);
+    document.getElementById("backIntro").onclick = () => showIntroStep(1);
+
+    // Иллюстрации из тех же спрайтов, что и в игре.
+    const loadGuideImage = src => new Promise((resolve, reject) => {
+      const img = new Image(); img.onload = () => resolve(img); img.onerror = reject; img.src = src;
+    });
+    Promise.all([loadGuideImage("assets/platform/winter-platforms.png"), loadGuideImage("assets/character/hero-sprites2.png")]).then(([platform, hero]) => {
+      const draw = (id, parts) => {
+        const ctx = document.getElementById(id).getContext("2d");
+        parts.forEach(([img, sx, sy, sw, sh, x, y, w, h]) => ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h));
+      };
+      draw("guideGround", [[platform,64,0,668,134,10,110,340,68],[hero,12,54,86,166,135,25,48,92]]);
+      draw("guideIce", [[platform,78,138,159,68,175,95,170,72],[hero,1194,50,109,165,90,12,60,90]]);
+      draw("guidePipe", [[platform,59,205,202,84,55,42,250,104],[hero,16,274,107,119,130,86,58,65]]);
+    }).catch(() => {});
 
     // Нативная ссылка надёжнее обработчика click и сохраняет тестовый режим.
     const confirmButton = document.querySelector("#confirmButton");
