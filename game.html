@@ -96,6 +96,7 @@
       <p id="textureStatus">Подготовка текстур…</p>
       <div style="height:12px;background:#29384e;border-radius:12px;overflow:hidden"><div id="textureProgress" style="height:100%;width:0%;background:#75c9ff;transition:width .15s"></div></div>
       <p id="textureMessage" style="min-height:3em;margin:16px 0 0;color:#ff9acb;font-size:15px;line-height:1.5">Расставляем платформы…</p>
+      <button id="loaderMusic" type="button" aria-pressed="true" style="margin-top:12px;padding:8px 16px;border:1px solid #a6d9f4;border-radius:20px;background:#142b43;color:#fff;cursor:pointer">♫ Музыка</button>
       <button id="textureRetry" hidden style="margin-top:20px">Повторить загрузку</button>
     </div>
   </div>
@@ -149,7 +150,7 @@
     </section>
   </main>
   <script src="texts.js?v=20261223-1"></script>
-  <script src="music.js?v=20261223-2"></script>
+  <script src="music.js?v=20261224-1"></script>
   <script src="level-layout.js?v=12"></script>
   <script src="sprite-layout.js?v=4"></script>
   <script>if(new URLSearchParams(location.search).has('build')||new URLSearchParams(location.search).has('draft')){try{const d=JSON.parse(localStorage.getItem('platformer-sprite-draft-v2'));if(d&&d.sources&&d.frames)window.PLATFORMER_SPRITES=d}catch(e){console.warn(e)}}</script>
@@ -161,6 +162,10 @@
       const retry=document.getElementById('textureRetry');
       const main=document.querySelector('.game-shell');
       const message=document.getElementById('textureMessage');
+      const musicButton=document.getElementById("loaderMusic");
+      const syncMusic=()=>{const enabled=window.PlatformerMusic?.isEnabled()??false;musicButton.textContent=enabled?"♫ Музыка включена":"♪ Музыка выключена";musicButton.setAttribute("aria-pressed",String(enabled));};
+      musicButton.addEventListener("click",()=>{window.PlatformerMusic?.toggle();window.PlatformerMusic?.unlock();syncMusic();});
+      syncMusic();
       const messages=window.GAME_TEXTS.loading;
       let messageTimer=null;
       function startMessages(){
