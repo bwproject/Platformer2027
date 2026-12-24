@@ -304,7 +304,7 @@
   syncRoofs();
   const spawn={x:75,y:403};
   let player,collected,gameState='playing',lastTime=0,elapsed=0,best=(()=>{try{return Number(localStorage.getItem('platformer-best')||0)}catch(_){return 0}})(),finishing=false;
-  const maxHealth=6,maxMana=100,mana=100;
+  const maxHealth=6,maxMana=64;
   let health=maxHealth;
   let energyDrinks=0,kinderCollected=0;
   bestCount.textContent=best;
@@ -584,7 +584,8 @@
         dx+heartDestX*scale+i*heartStep*scale,dy+heartDestY*scale,heartW*scale,heartH*scale);
     }
     // Mana fill is clipped to the current mana percentage inside the empty upper bar.
-    const manaRatio=Math.max(0,Math.min(1,mana/maxMana));
+    const mana=Math.min(maxMana,Math.max(0,collected));
+    const manaRatio=mana/maxMana;
     if(manaRatio>0){
       const [mx,my,mw,mh]=manaFrame,barX=620-panelSourceX,barY=165-panelSourceY,barW=680,barH=38;
       ctx.save();
