@@ -7,7 +7,7 @@
 <nav class="tools"><button id="levelTab" class="primary">Редактор уровня</button><button id="spriteTab">Нарезка спрайтов</button></nav>
 <section id="levelPanel"><p>Выбери объект на сцене и перетащи его. Голубые рамки — объекты, жёлтая — выбранный. Координаты в логической сетке 960 × 540 на локацию.</p>
 <div class="tools"><button id="prev">← Локация</button><input id="scene" type="range" min="0" max="15" value="0"><button id="next">Локация →</button><strong id="sceneLabel"></strong></div>
-<div class="viewport" id="viewport"><iframe id="game" src="game.html?test&amp;build" title="Редактор игрового поля"></iframe><div class="overlay" id="overlay"></div></div>
+<div class="viewport" id="viewport"><iframe id="game" src="game.html?test&amp;build&amp;editor=2" title="Редактор игрового поля"></iframe><div class="overlay" id="overlay"></div></div>
 <div class="tools"><label>Режим<select id="mode"><option value="select">Выбор и перемещение</option><option value="platforms">Добавить платформу</option><option value="ground">Добавить землю</option><option value="crouchZones">Добавить низкий проход</option><option value="jumpBlocks">Добавить сугроб</option><option value="gems">Добавить алмаз</option><option value="energyCans">Добавить адреналин</option><option value="kinderEggs">Добавить киндер</option></select></label><button id="remove">Удалить выбранный</button><button id="duplicate">Дублировать</button></div>
 <div class="fields" id="fields"><label>X<input id="x" type="number"></label><label>Y<input id="y" type="number"></label><label>Ширина<input id="w" type="number" min="1"></label><label>Высота<input id="h" type="number" min="1"></label></div>
 <div class="tools"><button class="primary" id="save">Сохранить черновик</button><button id="preview">Тестировать черновик</button><button id="export">Скачать level-layout.js</button><button id="import">Импорт JS</button><input hidden type="file" id="file" accept=".js,.json"><button id="reset">Сбросить черновик</button></div>
@@ -22,7 +22,7 @@
 <div class="tools"><button id="saveSprites">Сохранить черновик</button><button id="previewSprites">Проверить в игре</button><button id="exportSprites">Скачать sprite-layout.js</button><button id="resetSprites">Сбросить нарезку</button></div><div id="cropList" class="tools"></div><p id="cropStatus" role="status"></p><small>Координаты в пикселях исходного изображения. Игра использует исходники из репозитория. Сохраняются только координаты в sprite-layout.js.</small></section>
 </main><script src="sprite-layout.js?v=2"></script><script src="sprite-crop.js?v=4"></script><script>
 const $=id=>document.getElementById(id), frame=$('game'), overlay=$('overlay');
-let ed=null,drag=null,mode='select';
+let ed=null,drag=null,mode='select',currentScene=0;
 const key='platformer-level-draft';
 function status(s){$('status').textContent=s}
 function api(){return frame.contentWindow.PlatformerEditor}
@@ -46,11 +46,29 @@ function point(e){
  return {x:Math.round((e.clientX-outer.left-r.left)*960/r.width+ed.camera),y:Math.round((e.clientY-outer.top-r.top)*540/r.height)};
 }
 function clampX(x){return Math.max(0,Math.min(ed.width-1,x))}
-function scene(){if(!ed)return;let n=Number($('scene').value);ed.setCamera(n*960);$('sceneLabel').textContent='Локация '+String(n+1).padStart(2,'0')}
-frame.addEventListener('load',()=>{ed=api();if(!ed){status('Редактор не загрузился. Обнови страницу.');return}scene();fields();status('Редактор готов')});
-$('scene').oninput=scene;
-$('prev').onclick=()=>{$('scene').value=Number($('scene').value)-1;scene()};
-$('next').onclick=()=>{$('scene').value=Number($('scene').value)+1;scene()};
+function scene(n=Number($('scene').value)){
+ currentScene=Math.max(0,Math.min(15,Math.round(n)||0));
+ $('scene').value=String(currentScene);
+ $('sceneLabel').textContent='Локация '+String(currentScene+1).padStart(2,'0')+' / 16';
+ $('prev').disabled=currentScene===0;$('next').disabled=currentScene===15;
+ if(!ed)return;
+ ed.selected=null;drag=null;
+ ed.setCamera(currentScene*960);
+ fields();
+}
+function connectEditor(){
+ try{
+  ed=api();
+  if(!ed){status('Редактор не загрузился. Обнови страницу.');return}
+  scene(currentScene);status('Редактор готов');
+ }catch(e){status('Ошибка редактора: '+e.message)}
+}
+frame.addEventListener('load',connectEditor);
+if(frame.contentDocument?.readyState==='complete'&&api())connectEditor();
+$('scene').addEventListener('input',()=>scene());
+$('scene').addEventListener('change',()=>scene());
+$('prev').onclick=()=>scene(currentScene-1);
+$('next').onclick=()=>scene(currentScene+1);
 $('mode').onchange=()=>{mode=$('mode').value};
 function make(type,p){
  const x=clampX(p.x),y=Math.max(0,Math.min(530,p.y));
