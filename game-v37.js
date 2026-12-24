@@ -43,6 +43,12 @@
     const scale=p.w/sw;
     ctx.drawImage(winterAtlas,sx,sy,sw,split,p.x,p.y-split*scale,p.w,split*scale);
   }
+  // The tapered ice sprites have transparent corners and icicles below the shelf.
+  // Only the central snow shelf supports the player, not the full sprite rectangle.
+  function platformSurface(p){
+    const inset=p.ground||p.crouchRoof?0:Math.min(14,p.w*.12);
+    return {x:p.x+inset,w:p.w-2*inset,y:p.y};
+  }
   function drawWinterIce(p){
     const [sx,sy,sw,sh]=winterIce[winterIndex(p.x,winterIce.length)];
     ctx.save();ctx.globalAlpha=.72;
@@ -102,7 +108,7 @@
     if(!moving){lastStep=0;return}
     const now=performance.now()/1000;
     if(now<lastStep)return;
-    const p=platforms.find(p=>player.x+player.w>p.x&&player.x<p.x+p.w&&Math.abs(player.y+player.h-p.y)<3);
+    const p=platforms.find(p=>{const a=platformSurface(p);return player.x+player.w>a.x&&player.x<a.x+a.w&&Math.abs(player.y+player.h-a.y)<3});
     const kind=player.crouching?'crawl':p?.crouchRoof?'pipe':p?.ground?'snow':'ice';
     const name=kind==='crawl'?'crawl':kind==='snow'?'snowStep':'iceStep';
     sounds[name].playbackRate=stepIndex++%2?1.04:.96;
@@ -353,7 +359,7 @@
     if(player.landTimer>0)player.landTimer=Math.max(0,player.landTimer-dt);
     const oldY=player.y;player.x=Math.max(0,Math.min(world.width-player.w,player.x+player.vx*dt));
     player.y+=player.vy*dt;player.onGround=false;
-    for(const p of platforms)if(player.x+player.w>p.x&&player.x<p.x+p.w&&oldY+player.h<=p.y+8&&player.y+player.h>=p.y&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.onGround=true;landedOn=p}
+    for(const p of platforms){const a=platformSurface(p);if(player.x+player.w>a.x&&player.x<a.x+a.w&&oldY+player.h<=a.y+8&&player.y+player.h>=a.y&&player.vy>=0){player.y=a.y-player.h;player.vy=0;player.onGround=true;landedOn=p}}
     // Snowdrifts block ground movement but can be cleared with a jump.
     for(const b of jumpBlocks){
       if(overlap(player,b)){
