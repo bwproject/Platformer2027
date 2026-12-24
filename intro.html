@@ -173,7 +173,7 @@
     .intro-nav { display:flex; flex-wrap:wrap; justify-content:center; gap:14px; align-items:center; }
     .intro-back { color:#e7f5ff; background:transparent; border:1px solid rgba(211,235,248,.4); border-radius:20px; padding:12px 20px; cursor:pointer; font:inherit; }
     .intro-step { color:#d7edfa; font-size:12px; letter-spacing:2px; margin-bottom:16px; }
-      .guide-examples { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0 auto 28px; }
+      .guide-examples { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:0 auto 28px; }
     .guide-examples figure { margin:0; padding:8px; border:1px solid rgba(211,235,248,.25); border-radius:14px; background:rgba(8,24,42,.55); }
     .guide-examples canvas { display:block; width:100%; height:auto; }
     .guide-examples figcaption { font-size:clamp(12px,1.5vw,17px); color:#e7f5ff; padding:6px 0; }
@@ -200,6 +200,11 @@
         <figure><canvas id="guideIce" width="360" height="180" aria-label="Героиня прыгает на ледяную платформу"></canvas><figcaption>Прыгаем на лёд</figcaption></figure>
         <figure><canvas id="guidePipe" width="360" height="180" aria-label="Героиня пригибается под трубой"></canvas><figcaption>Проходим под трубой</figcaption></figure>
       </div>
+      <div class="guide-examples">
+        <figure><svg viewBox="0 0 360 180" role="img" aria-label="Падение в яму" style="width:100%;display:block"><path d="M0 85 H115 V150 H0 M245 85 H360 V150 H245" fill="#597d96" stroke="#bce9ff" stroke-width="5"/><path d="M115 85 Q180 10 245 85" fill="none" stroke="#c9f58a" stroke-width="4" stroke-dasharray="8 6"/><path d="M180 63 V137 M165 122 L180 137 L195 122" fill="none" stroke="#ff9d9d" stroke-width="6" stroke-linecap="round"/><circle cx="180" cy="48" r="13" fill="#f3d9bd"/><path d="M180 61 V85 M180 70 L158 81 M180 70 L201 82" stroke="#c9f58a" stroke-width="8" stroke-linecap="round"/></svg><figcaption>Осторожно, ямы! Перепрыгивай их, иначе упадёшь.</figcaption></figure>
+        <figure><svg viewBox="0 0 360 180" role="img" aria-label="Потеря одного из шести сердечек" style="width:100%;display:block"><g fill="#ff718b" stroke="#ffc2ce" stroke-width="1.5"><path transform="translate(12 55)" d="M24 42 C-8 22 2 0 15 3 Q22 3 24 11 Q28 3 36 3 C50 0 56 22 24 42Z" /><path transform="translate(68 55)" d="M24 42 C-8 22 2 0 15 3 Q22 3 24 11 Q28 3 36 3 C50 0 56 22 24 42Z" /><path transform="translate(124 55)" d="M24 42 C-8 22 2 0 15 3 Q22 3 24 11 Q28 3 36 3 C50 0 56 22 24 42Z" /><path transform="translate(180 55)" d="M24 42 C-8 22 2 0 15 3 Q22 3 24 11 Q28 3 36 3 C50 0 56 22 24 42Z" /><path transform="translate(236 55)" d="M24 42 C-8 22 2 0 15 3 Q22 3 24 11 Q28 3 36 3 C50 0 56 22 24 42Z" /><path transform="translate(292 55)" d="M24 42 C-8 22 2 0 15 3 Q22 3 24 11 Q28 3 36 3 C50 0 56 22 24 42Z" fill="#34475c" stroke="#8193a6"/></g><text x="180" y="135" text-anchor="middle" fill="#e7f5ff" font-size="24">6 → 5</text></svg><figcaption>Падение отнимает одно сердечко.</figcaption></figure>
+      </div>
+      <p class="collectibles-message">У тебя 6 сердечек. За каждое падение в яму теряется одно. Если потеряешь все 6 сердечек, игра закончится и придётся начать заново.</p>
       <div class="intro-nav"><button id="backControls" class="intro-back" type="button">← НАЗАД</button><button id="nextControls" class="primary-button" type="button">ДАЛЬШЕ →</button></div>
     </section>
     <section id="introScreen2" class="landing-card story-card" hidden>
