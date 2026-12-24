@@ -385,7 +385,7 @@
     updateHud();
     // Complete the run as soon as the player reaches the finish marker.
     // Keep this check before the fall handler so the finish transition always wins.
-    if(!finishing&&player.x>=world.width-70){
+    if(!finishing&&player.x>=world.width-20){
       finishing=true;
       stopFootsteps();gameState='finished';
       Object.keys(keys).forEach(key=>keys[key]=false);
@@ -568,9 +568,9 @@
     // Middle row panels: Adrenaline cans, diamonds and the decorative gift item.
     ctx.drawImage(hudSheet,...stats,dx,dy+282*scale,stats[2]*scale,stats[3]*scale);
     ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.font='bold '+Math.max(10,15*scale/.24)+'px Manrope, sans-serif';
-    ctx.fillStyle='#fff0fb';ctx.shadowColor='#ff3b9d';ctx.shadowBlur=7;
-    const countY=dy+(282+(414-288))*scale;
+    ctx.font='bold '+Math.round(58*scale)+'px Manrope, sans-serif';
+    ctx.fillStyle='#fff0fb';ctx.shadowColor='#ff3b9d';ctx.shadowBlur=2;
+    const countY=dy+(282+stats[3]/2)*scale;
     ctx.fillText(String(energyDrinks),dx+(492-panelSourceX)*scale,countY);
     ctx.fillText(String(collected),dx+(935-panelSourceX)*scale,countY);
     ctx.fillText(String(kinderCollected),dx+(1375-panelSourceX)*scale,countY);
