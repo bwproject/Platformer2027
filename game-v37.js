@@ -412,7 +412,7 @@
     updateHud();
     // Complete the run as soon as the player reaches the finish marker.
     // Keep this check before the fall handler so the finish transition always wins.
-    if(!finishing&&player.x+player.w>=world.width-5){
+    if(!finishing&&player.x+player.w>=world.width-70){
       finishing=true;
       stopFootsteps();gameState='finished';
       Object.keys(keys).forEach(key=>keys[key]=false);
@@ -420,6 +420,7 @@
         if(collected>best){best=collected;localStorage.setItem('platformer-best',String(best))}
         localStorage.setItem('platformer-final-gems',String(collected));
         localStorage.setItem('platformer-final-cans',String(energyDrinks));
+        localStorage.setItem('platformer-final-totals',JSON.stringify({gems:gems.length,cans:energyCans.length,kinder:kinderEggs.length}));
         localStorage.setItem('platformer-final-kinder',String(kinderCollected));
         sessionStorage.setItem('platformer-play-finish-sound',soundEnabled?'1':'0');
       }catch(storageError){console.warn('Не удалось сохранить статистику прохождения:',storageError)}
