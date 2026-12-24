@@ -223,7 +223,7 @@
           status.textContent='Запуск игры…';
           await new Promise((resolve,reject)=>{
             const script=document.createElement('script');
-            script.src='game-v37.js?v=20261224-5';
+            script.src='game-v37.js?v=20261224-6';
             script.onload=resolve;script.onerror=()=>reject(new Error('Скрипт игры'));
             document.body.appendChild(script);
           });
