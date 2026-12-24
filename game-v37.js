@@ -585,7 +585,9 @@
     window.PlatformerEditor={
       groups,selected:null,bounds:editorBounds,syncRoofs,
       get camera(){return world.camera},
-      setCamera(x){world.camera=Math.max(0,Math.min(world.width-W,x))},
+      setCamera(x){world.camera=Math.max(0,Math.min(world.width-W,Number(x)||0));draw();return world.camera},
+      get sceneWidth(){return sceneWidth},
+      get sceneCount(){return sceneCount},
       snapshot(){return {version:1,...Object.fromEntries(Object.entries(groups).map(([k,a])=>[k,a.map(o=>{const c={...o};delete c.taken;return c})]))}},
       width:world.width
     };
