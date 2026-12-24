@@ -385,7 +385,7 @@
     updateHud();
     // Complete the run as soon as the player reaches the finish marker.
     // Keep this check before the fall handler so the finish transition always wins.
-    if(!finishing&&player.x>=world.width-240){
+    if(!finishing&&player.x>=world.width-70){
       finishing=true;
       stopFootsteps();gameState='finished';
       Object.keys(keys).forEach(key=>keys[key]=false);
