@@ -8,6 +8,7 @@
 <section id="levelPanel"><p>Выбери объект на сцене и перетащи его. Голубые рамки — объекты, жёлтая — выбранный. Координаты в логической сетке 960 × 540 на локацию.</p>
 <div class="tools"><button id="prev">← Локация</button><input id="scene" type="range" min="0" max="15" value="0"><button id="next">Локация →</button><strong id="sceneLabel"></strong></div>
 <div class="viewport" id="viewport"><iframe id="game" src="game.html?test&amp;build&amp;editor=3" title="Редактор игрового поля"></iframe><div class="overlay" id="overlay"></div></div>
+<div class="tools" id="itemCounts" aria-live="polite"><strong>Всего в игре:</strong> <span>💎 Алмазы: <b id="totalGems">—</b></span> <span>🥚 Киндеры: <b id="totalEggs">—</b></span> <span>🥤 Банки энергетика: <b id="totalCans">—</b></span></div>
 <div class="tools"><label>Режим<select id="mode"><option value="select">Выбор и перемещение</option><option value="platforms">Добавить платформу</option><option value="ground">Добавить землю</option><option value="crouchZones">Добавить низкий проход</option><option value="jumpBlocks">Добавить сугроб</option><option value="gems">Добавить алмаз</option><option value="energyCans">Добавить адреналин</option><option value="kinderEggs">Добавить киндер</option></select></label><button id="remove">Удалить выбранный</button><button id="duplicate">Дублировать</button></div>
 <div class="fields" id="fields"><label>X<input id="x" type="number"></label><label>Y<input id="y" type="number"></label><label>Ширина<input id="w" type="number" min="1"></label><label>Высота<input id="h" type="number" min="1"></label></div>
 <div class="tools"><button class="primary" id="save">Сохранить черновик</button><button id="preview">Тестировать черновик</button><button id="export">Скачать level-layout.js</button><button id="import">Импорт JS</button><input hidden type="file" id="file" accept=".js,.json"><button id="reset">Сбросить черновик</button></div>
@@ -28,7 +29,14 @@ function status(s){$('status').textContent=s}
 function api(){return frame.contentWindow.PlatformerEditor}
 function selected(){const s=ed?.selected;return s&&ed.groups[s.name]?.[s.index]}
 function bounds(){const s=ed?.selected,o=selected();return o?ed.bounds(s.name,o):null}
+function updateCounts(){
+ const g=ed?.groups;
+ $('totalGems').textContent=g?g.gems.length:'—';
+ $('totalEggs').textContent=g?g.kinderEggs.length:'—';
+ $('totalCans').textContent=g?g.energyCans.length:'—';
+}
 function fields(){
+ updateCounts();
  if(ed)ed.syncRoofs();
  const o=selected(),b=bounds();
  for(const k of ['x','y','w','h']){
