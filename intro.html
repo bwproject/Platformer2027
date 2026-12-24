@@ -169,15 +169,26 @@
       .collectible-item.gem canvas { height: 70px; }
       .story-card .primary-button { width: 100%; }
     }
+      [hidden] { display: none !important; }
+    .intro-nav { display:flex; flex-wrap:wrap; justify-content:center; gap:14px; align-items:center; }
+    .intro-back { color:#e7f5ff; background:transparent; border:1px solid rgba(211,235,248,.4); border-radius:20px; padding:12px 20px; cursor:pointer; font:inherit; }
+    .intro-step { color:#d7edfa; font-size:12px; letter-spacing:2px; margin-bottom:16px; }
   </style>
 </head>
 <body class="page-body">
   <main class="intro-page">
-    <section class="landing-card story-card">
+    <section id="introScreen1" class="landing-card story-card">
+      <div class="intro-step">1 / 2</div>
       <div class="menu-mark">ОСОБЕННОЕ ПОСЛАНИЕ</div>
       <div class="eyebrow">ПЕРЕД НАЧАЛОМ ПРИКЛЮЧЕНИЯ</div>
       <h1>ДЛЯ ТЕБЯ,<br><em>ЛИЗА ❤️</em></h1>
       <p id="openingMessage" class="story-text"></p>
+      <button id="nextIntro" type="button" class="primary-button">ДАЛЬШЕ →</button>
+    </section>
+    <section id="introScreen2" class="landing-card story-card" hidden>
+      <div class="intro-step">2 / 2</div>
+      <div class="eyebrow">ПЕРЕД СТАРТОМ</div>
+      <h1>МАЛЕНЬКИЙ <em>СЕКРЕТ</em></h1>
       <p id="collectiblesMessage" class="collectibles-message"></p>
       <div class="collectibles-showcase" aria-label="Предметы, спрятанные в игре">
         <div class="collectible-item">
@@ -193,11 +204,12 @@
           <span>АЛМАЗИКИ</span>
         </div>
       </div>
-      <a id="confirmButton" class="primary-button" href="game.html">Я ГОТОВА, НАЧИНАЕМ <span>→</span></a>
+      <div class="intro-nav"><button id="backIntro" class="intro-back" type="button">← НАЗАД</button>
+      <a id="confirmButton" class="primary-button" href="game.html">Я ГОТОВА, НАЧИНАЕМ <span>→</span></a></div>
     </section>
   </main>
   <script src="music.js?v=20261222-1"></script>
-  <script src="texts.js?v=20261222-4"></script>
+  <script src="texts.js?v=20261224-2"></script>
   <script>
     document.querySelector("#openingMessage").textContent = window.GAME_TEXTS.intro;
     document.querySelector("#collectiblesMessage").textContent = window.GAME_TEXTS.intro2;
@@ -238,6 +250,19 @@
       document.querySelector(".collectibles-showcase").classList.add("is-ready");
     };
     itemSheet.src = "assets/items/item-sprites.png?v=20261222-1";
+
+    const screen1 = document.getElementById("introScreen1");
+    const screen2 = document.getElementById("introScreen2");
+    function showIntroStep(second) {
+      screen1.hidden = second;
+      screen2.hidden = !second;
+      window.scrollTo({top: 0, behavior: "auto"});
+      const target = document.querySelector(second ? "#introScreen2 h1" : "#introScreen1 h1");
+      target.setAttribute("tabindex", "-1");
+      target.focus({preventScroll: true});
+    }
+    document.getElementById("nextIntro").addEventListener("click", () => showIntroStep(true));
+    document.getElementById("backIntro").addEventListener("click", () => showIntroStep(false));
 
     // Нативная ссылка надёжнее обработчика click и сохраняет тестовый режим.
     const confirmButton = document.querySelector("#confirmButton");
