@@ -113,7 +113,7 @@
     const playback=audio.play();if(playback?.catch)playback.catch(()=>{});
   }
   function ambientLevel(high,active){
-    for(const [audio,volume] of [[sounds.wind,active&&!high?.18:0],[sounds.highWind,active&&high?.16:0]]){
+    for(const [audio,volume] of [[sounds.wind,active&&!high?.18*effectsLevel():0],[sounds.highWind,active&&high?.16*effectsLevel():0]]){
       audio.volume=volume;
       if(volume>0){if(audio.paused)audio.play().catch(()=>{});}
       else if(!audio.paused)audio.pause();
@@ -330,13 +330,18 @@
   function start(){unlockAudio();if(gameState==='lost')reset();gameState='playing';screen.classList.add('hidden')}
   playButton.addEventListener('click',start);
   document.querySelector('#restartButton').addEventListener('click',()=>{reset();gameState='playing';screen.classList.add('hidden')});
-  soundButton.addEventListener('click',e=>{
-    unlockAudio();soundEnabled=!soundEnabled;
-    window.PlatformerMusic?.setEnabled(soundEnabled);
-    e.currentTarget.textContent=soundEnabled?'♫':'♪';
-    e.currentTarget.setAttribute('aria-label',soundEnabled?'Выключить звук':'Включить звук');
+  const effectsLevel=()=>window.PlatformerMusic?.effectsVolume()??1;
+  function syncAudioSettings(){
+    soundEnabled=window.PlatformerMusic?.isEnabled()??true;
+    for(const [name,audio] of Object.entries(sounds)){
+      if(name==='wind'||name==='highWind')continue;
+      audio.volume=.55*effectsLevel();
+      if(!soundEnabled)audio.pause();
+    }
     if(!soundEnabled)stopFootsteps();
-  });
+  }
+  window.addEventListener('lizarun-audio-settings',syncAudioSettings);
+  syncAudioSettings();
   function keyChange(e,down){
     const k=e.key.toLowerCase(),map={arrowleft:'left',a:'left',arrowright:'right',d:'right',arrowdown:'crouch',s:'crouch',control:'crouch',' ':'jump',w:'jump',arrowup:'jump'};
     if(map[k]){keys[map[k]]=down;e.preventDefault()}
