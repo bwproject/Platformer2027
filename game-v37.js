@@ -468,7 +468,8 @@
     // This prevents a second scaling pass and keeps adjacent districts pixel-aligned.
     ctx.save();
     ctx.setTransform(1,0,0,1,0,0);
-    ctx.imageSmoothingEnabled=false;
+    ctx.imageSmoothingEnabled=true;
+    ctx.imageSmoothingQuality='high';
     for(let i=first;i<=last;i++){
       const [sx,sy,sw,sh]=sceneCrops[i];
       const destinationX=Math.round((i*sceneWidth-world.camera)*RENDER_SCALE);
