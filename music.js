@@ -48,6 +48,7 @@
     if (enabled) play();
     else audio.pause();
     syncButton();
+    window.dispatchEvent(new Event('lizarun-audio-settings'));
     return enabled;
   }
   function toggle() { return setEnabled(!enabled); }
