@@ -150,7 +150,7 @@
     </section>
   </main>
   <script src="texts.js?v=20261223-1"></script>
-  <script src="music.js?v=20261224-1"></script>
+  <script src="music.js?v=20261226-1"></script>
   <script src="level-layout.js?v=12"></script>
   <script src="sprite-layout.js?v=4"></script>
   <script>if(new URLSearchParams(location.search).has('build')||new URLSearchParams(location.search).has('draft')){try{const d=JSON.parse(localStorage.getItem('platformer-sprite-draft-v2'));if(d&&d.sources&&d.frames)window.PLATFORMER_SPRITES=d}catch(e){console.warn(e)}}</script>
@@ -228,7 +228,7 @@
           status.textContent='Запуск игры…';
           await new Promise((resolve,reject)=>{
             const script=document.createElement('script');
-            script.src='game-v37.js?v=20261224-10';
+            script.src='game-v37.js?v=20261226-1';
             script.onload=resolve;script.onerror=()=>reject(new Error('Скрипт игры'));
             document.body.appendChild(script);
           });
