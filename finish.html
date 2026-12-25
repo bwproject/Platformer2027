@@ -168,7 +168,11 @@
       if (sessionStorage.getItem("platformer-play-finish-sound") === "1") {
         sessionStorage.removeItem("platformer-play-finish-sound");
         const jingle = new Audio("sound/06_level_complete.wav");
-        jingle.volume = 0.55;
+        jingle.volume = 0.55 * (window.PlatformerMusic?.effectsVolume() ?? 1);
+        window.addEventListener('lizarun-audio-settings', () => {
+          jingle.volume = 0.55 * (window.PlatformerMusic?.effectsVolume() ?? 1);
+          if (!window.PlatformerMusic?.isEnabled()) jingle.pause();
+        });
         window.finishJingle = jingle;
         const playback = jingle.play();
         if (playback?.catch) playback.catch(() => {});
