@@ -35,15 +35,29 @@ jobs:
           test -f finish.html
           test -f style.css
           test -f game.js
-          test -f music.js
-          test -f texts.js
+          test -s game-v37.js
+          test -s level-layout.js
+          test -s sprite-layout.js
+          test -s sprite-crop.js
+          test -s build.html
+          test -s music.js
+          test -s texts.js
           test -d assets
+          test -d sound
+          # Validate JavaScript syntax before creating a deployable archive.
+          node --check game.js
+          node --check game-v37.js
+          node --check level-layout.js
+          node --check sprite-layout.js
+          node --check sprite-crop.js
+          node --check music.js
+          node --check texts.js
           # Package every tracked file in the repository, including hidden files and future assets.
           git archive --format=tar.gz --output=platformer2027.tar.gz HEAD
           tar -tzf platformer2027.tar.gz
           sha256sum index.html | cut -d ' ' -f 1 > index.html.sha256
 
-      - name: Delete old game directory and install fresh version
+      - name: Stage, verify and atomically install the new version
         env:
           SSHPASS: ${{ secrets.SERVER_PASSWORD }}
         run: |
@@ -68,11 +82,13 @@ jobs:
           sshpass -e ssh ${SSH_OPTS} root@ip.projectbw.ru "bash -s" <<'REMOTE'
           set -Eeuo pipefail
           TARGET="/hdd/compose/pelican-wings/volumes/f1972106-319b-4063-a001-3fbd0f10f66c/webroot/projectbw.ru/2027"
+          STAGE="${TARGET}.staging"
+          BACKUP="${TARGET}.previous"
           ARCHIVE="/tmp/platformer2027-deploy.tar.gz"
           INDEX_TMP="/tmp/platformer2027-index.html"
           INDEX_SHA_TMP="/tmp/platformer2027-index.html.sha256"
 
-          # Verify every uploaded file before touching the live directory.
+          # Verify uploads and archive before touching the live directory.
           test -s "$ARCHIVE"
           test -s "$INDEX_TMP"
           test -s "$INDEX_SHA_TMP"
@@ -81,25 +97,59 @@ jobs:
           test "$ACTUAL_UPLOAD_SHA" = "$EXPECTED_INDEX_SHA"
           tar -tzf "$ARCHIVE" >/dev/null
 
-          # Install the new version only after all uploaded files pass validation.
-          rm -rf -- "$TARGET"
-          mkdir -p "$TARGET"
-          tar -xzf "$ARCHIVE" -C "$TARGET"
-          install -m 0644 "$INDEX_TMP" "$TARGET/index.html"
+          mkdir -p "$(dirname "$TARGET")"
+          rm -rf -- "$STAGE"
+          mkdir -p "$STAGE"
+          tar -xzf "$ARCHIVE" -C "$STAGE"
+          install -m 0644 "$INDEX_TMP" "$STAGE/index.html"
+
+          # Validate the complete staged site, including the actual game entry point.
+          STAGED_INDEX_SHA="$(sha256sum "$STAGE/index.html" | cut -d ' ' -f 1)"
+          test "$STAGED_INDEX_SHA" = "$EXPECTED_INDEX_SHA"
+          for file in index.html intro.html game.html game-v37.js finish.html build.html style.css game.js level-layout.js sprite-layout.js sprite-crop.js music.js texts.js; do
+            test -s "$STAGE/$file"
+          done
+          test -d "$STAGE/assets"
+          test -d "$STAGE/sound"
+          for file in 01_diamond_pickup.wav 02_adrenaline_can.wav 03_kinder_special_pickup.wav 06_level_complete.wav 07_snow_step.mp3 08_ice_step.mp3 09_crawl.mp3 10_jump.mp3 11_land_snow.mp3 12_land_ice.mp3 13_land_pipe.mp3 14_fall.mp3 15_life_lost.mp3 16_snow_wind_ambience.mp3 17_high_wind.mp3; do
+            test -s "$STAGE/sound/$file"
+          done
+
+          # Keep the previous site until the new directory is installed and verified.
+          OLD_MOVED=0
+          NEW_MOVED=0
+          rollback_on_error() {
+            status=$?
+            if [ "$status" -ne 0 ]; then
+              if [ "$NEW_MOVED" -eq 1 ]; then rm -rf -- "$TARGET"; fi
+              if [ "$OLD_MOVED" -eq 1 ] && [ -e "$BACKUP" ]; then mv "$BACKUP" "$TARGET"; fi
+            fi
+            rm -rf -- "$STAGE"
+            exit "$status"
+          }
+          trap rollback_on_error EXIT
+
+          rm -rf -- "$BACKUP"
+          if [ -e "$TARGET" ]; then
+            mv "$TARGET" "$BACKUP"
+            OLD_MOVED=1
+          fi
+          mv "$STAGE" "$TARGET"
+          NEW_MOVED=1
 
           LIVE_INDEX_SHA="$(sha256sum "$TARGET/index.html" | cut -d ' ' -f 1)"
           test "$LIVE_INDEX_SHA" = "$EXPECTED_INDEX_SHA"
-          test -s "$TARGET/intro.html"
-          test -s "$TARGET/game.html"
+          test -s "$TARGET/game-v37.js"
+          test -s "$TARGET/level-layout.js"
+          test -s "$TARGET/sprite-layout.js"
           test -s "$TARGET/finish.html"
-          test -s "$TARGET/style.css"
-          test -s "$TARGET/game.js"
-          test -s "$TARGET/texts.js"
-          test -d "$TARGET/assets"
 
+          rm -rf -- "$BACKUP"
+          OLD_MOVED=0
           rm -f "$ARCHIVE" "$INDEX_TMP" "$INDEX_SHA_TMP"
+          trap - EXIT
           echo "Verified deployed index.html SHA256: $LIVE_INDEX_SHA"
-          echo "Fresh deployment installed at $TARGET"
+          echo "Atomic deployment installed at $TARGET"
           REMOTE
 
           echo "Deployment completed successfully."
