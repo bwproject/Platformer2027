@@ -305,6 +305,15 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
+    /* Allow the landing page to scroll vertically on short screens. */
+    body.page-body {
+      align-items: flex-start;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+    .landing-page {
+      margin-block: auto;
+    }
   </style>
 </head>
 <body class="page-body">
